@@ -23,7 +23,7 @@ import { useBabyStore } from "@/store/useBabyStore";
 import { useLogStore } from "@/store/useLogStore";
 import { useStashStore } from "@/store/useStashStore";
 import { useEntitlementStore } from "@/store/useEntitlementStore";
-import { useSettingsStore } from "@/store/useSettingsStore";
+import { hydrateSettings, useSettingsStore } from "@/store/useSettingsStore";
 
 initSentry();
 initI18n();
@@ -45,11 +45,22 @@ function Bootstrap({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    void initializeDatabase().then(async () => {
+    void hydrateSettings().then(() => initializeDatabase()).then(async () => {
       await recoverProfilePhotos();
       if (cancelled) return;
-      initI18n(language === "system" ? undefined : language);
+      const restoredLanguage = useSettingsStore.getState().language;
+      initI18n(restoredLanguage === "system" ? undefined : restoredLanguage);
       refreshBabies();
+      // TimerIntegrations must see restored sessions on its first mount, not an
+      // empty store that would end the phone's existing Live Activities.
+      const baby = activeBaby();
+      if (baby) {
+        refreshLog(baby.id);
+        refreshStash(baby.id);
+        refreshSleep(baby.id);
+        useFoodStore.getState().refresh(baby.id);
+        useMomentStore.getState().refresh(baby.id);
+      }
       void initEntitlement();
       setReady(true);
     }).catch((error: unknown) => {

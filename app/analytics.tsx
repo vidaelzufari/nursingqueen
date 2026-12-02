@@ -5,6 +5,7 @@ import {useTranslation} from "react-i18next";
 import {AppShell} from "@/navigation/AppShell";
 import {WeeklySummary} from "@/components/WeeklySummary";
 import {RoutineOutlook} from "@/components/RoutineOutlook";
+import {TypicalDay} from "@/components/TypicalDay";
 import {DayTimeline} from "@/components/DayTimeline";
 import {PageHeader} from "@/components/PageHeader";
 import {Icon,IconName} from "@/components/Icon";
@@ -23,6 +24,7 @@ import {dateLocale} from "@/domain/dateLocale";
 export default function AnalyticsScreen(){
  const theme=useTheme(),{t,i18n}=useTranslation(),duration=useDurationFormatter();
  const [now,setNow]=useState(new Date()),[selectedDate,setSelectedDate]=useState<Date|null>(null);
+ const [view,setView]=useState<"day"|"typical">("day");
  const day=selectedDate??now;
  const {nursingSessions,pumpEvents,bottleEvents}=useLogStore(),sleep=useSleepStore(s=>s.sessions),meals=useFoodStore(s=>s.meals);
  const unit=useSettingsStore(s=>s.unit),activities=normalizeHomeActivities(useSettingsStore(s=>s.homeActivities));
@@ -43,7 +45,9 @@ export default function AnalyticsScreen(){
  if(activities.includes("pump"))tiles.push({key:"day.pumped",value:formatVolume(data.pumpMl,unit),icon:"pump",color:theme.colors.pumping});
  if(activities.includes("solids")&&tiles.length<4)tiles.push({key:"day.meals",value:String(data.meals),icon:"solids",color:theme.colors.nap});
  return <AppShell><ScrollView contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} contentContainerStyle={{padding:24,gap:20,paddingBottom:32}}>
-  <PageHeader title={t("day.title")} subtitle={t("day.subtitle")}/>
+  <PageHeader title={t(view==="typical"?"typical.title":"day.title")} subtitle={t(view==="typical"?"typical.subtitle":"day.subtitle")}/>
+  <View style={{flexDirection:"row",gap:6,padding:5,borderRadius:theme.radii.pill,backgroundColor:theme.colors.surfaceRaised}}>{(["day","typical"] as const).map(key=><Pressable key={key} testID={`analytics-view-${key}`} accessibilityRole="button" accessibilityState={{selected:view===key}} onPress={()=>setView(key)} style={{flex:1,minHeight:48,padding:10,alignItems:"center",justifyContent:"center",borderRadius:theme.radii.pill,backgroundColor:view===key?theme.colors.surface:"transparent"}}><Text style={[theme.type.bodyStrong,{color:view===key?theme.colors.accent:theme.colors.textSecondary}]}>{t(key==="day"?"typical.dailyTab":"typical.title")}</Text></Pressable>)}</View>
+  {view==="typical"?<TypicalDay now={now} activities={activities}/>:<>
   <View style={{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:12}}>
    <Pressable accessibilityRole="button" accessibilityLabel={t("day.previous")} onPress={()=>setSelectedDate(addDays(startOfDay(day),-1))} style={{padding:12,borderRadius:22,backgroundColor:theme.colors.surface}}><Icon name="back" color={theme.colors.textPrimary}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={t("day.backToday")} onPress={()=>setSelectedDate(null)}><Text style={[theme.type.bodyStrong,{color:theme.colors.textPrimary}]}>{isSameDay(day,now)?t("day.today"):format(day,"EEE d MMM",{locale})}</Text></Pressable>
@@ -55,5 +59,6 @@ export default function AnalyticsScreen(){
   <DayTimeline events={data.events} day={day}/>
   <WeeklySummary now={now} activities={activities} selectedDay={day} onSelectDay={setSelectedDate}/>
   {activities.some(key=>key==="nursing"||key==="bottle"||key==="sleep")?<RoutineOutlook now={now}/>:null}
+  </>}
  </ScrollView></AppShell>;
 }

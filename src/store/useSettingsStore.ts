@@ -64,6 +64,9 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: "nursing-queen-settings",
       storage: createJSONStorage(() => AsyncStorage),
+      // Bootstrap restores preferences before selecting a baby or mounting timers.
+      // An early setActiveBabyId would otherwise persist defaults over the old settings.
+      skipHydration: true,
       merge: (persisted, current) => {
         const saved = persisted as Partial<SettingsState> | undefined;
         return { ...current, ...saved, homeActivities: normalizeHomeActivities(saved?.homeActivities) };
@@ -71,3 +74,18 @@ export const useSettingsStore = create<SettingsState>()(
     }
   )
 );
+
+let settingsHydration: Promise<void> | null = null;
+/** Restore once before any startup action can write the persisted settings object. */
+export function hydrateSettings(): Promise<void> {
+  if (useSettingsStore.persist.hasHydrated()) return Promise.resolve();
+  if (!settingsHydration) {
+    settingsHydration = (async () => {
+      await useSettingsStore.persist.rehydrate();
+      // Zustand reports storage errors via its callback, rather than rejecting rehydrate().
+      // Do not silently replace unreadable saved preferences with default opt-outs.
+      if (!useSettingsStore.persist.hasHydrated()) throw new Error("Could not restore app preferences. Please restart the app.");
+    })().finally(() => { settingsHydration = null; });
+  }
+  return settingsHydration;
+}

@@ -717,5 +717,38 @@
       "lupin": "Lupin",
       "sulphites": "Sulphites"
     }
+  },
+  "typical": {
+    "title": "Typical day",
+    "subtitle": "The rhythm in your recorded days",
+    "dailyTab": "Daily view",
+    "intro": "See when feeds and sleep usually happen, how long naps last, and the awake time between them.",
+    "days": "Last {{count}} days",
+    "napsPerDay": "Average naps / recorded day",
+    "recordedDays": "Recorded days: {{count}}",
+    "napLength": "Average nap length",
+    "completedNaps": "Completed naps only",
+    "feedsPerDay": "Average milk feeds / recorded day",
+    "betweenFeeds": "Average time between milk feeds",
+    "startToStart": "From one feed start to the next",
+    "recordedOnly": "Your logs, averaged",
+    "method": "Today and running timers are excluded. Daily averages use days with that activity logged; an unlogged day is not zero. Slots group the first, second and later recorded events each day. Missing logs can shift them. Times and intervals need at least 3 observations. This is a summary, not a schedule.",
+    "timeline": "Your typical-day timeline",
+    "empty": "Keep recording completed feeds and sleep. Usual times appear after at least 3 observations of a slot.",
+    "enable": "Enable nursing, bottle or sleep in Home personalization to see this view.",
+    "nursingDuration": "Average nursing duration: {{time}} ({{count}} feeds)",
+    "duration": "Average duration: {{time}} ({{count}} logs)",
+    "awakeBefore": "Awake before: {{time}} ({{count}} intervals)",
+    "awakeAfter": "Awake until next sleep: {{time}} ({{count}} intervals)",
+    "nextFeedGap": "Until next milk feed: {{time}} ({{count}} intervals)",
+    "around": "Around {{time}}",
+    "learning": "Still learning this time",
+    "varies": "Time varies across days",
+    "napNumber": "Nap {{number}}",
+    "nightNumber": "Night sleep {{number}}",
+    "feedNumber": "Milk feed {{number}}",
+    "observations_one": "{{count}} recorded observation",
+    "observations_other": "{{count}} recorded observations",
+    "review": "{{count}} invalid or overlapping records excluded. Review your history."
   }
 }

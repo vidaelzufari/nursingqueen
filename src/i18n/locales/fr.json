@@ -717,5 +717,38 @@
       "lupin": "Lupin",
       "sulphites": "Sulfites"
     }
+  },
+  "typical": {
+    "title": "Journée type",
+    "subtitle": "Le rythme de vos journées enregistrées",
+    "dailyTab": "Vue du jour",
+    "intro": "Retrouvez les horaires habituels des repas et du sommeil, la durée des siestes et les temps d’éveil entre elles.",
+    "days": "{{count}} derniers jours",
+    "napsPerDay": "Siestes moyennes / jour enregistré",
+    "recordedDays": "Jours enregistrés : {{count}}",
+    "napLength": "Durée moyenne des siestes",
+    "completedNaps": "Siestes terminées uniquement",
+    "feedsPerDay": "Repas lactés moyens / jour enregistré",
+    "betweenFeeds": "Intervalle moyen entre repas lactés",
+    "startToStart": "Du début d’un repas au suivant",
+    "recordedOnly": "La moyenne de votre historique",
+    "method": "Aujourd’hui et les minuteurs actifs sont exclus. Les moyennes utilisent les jours où cette activité est enregistrée ; un jour sans saisie ne vaut pas zéro. Les créneaux regroupent le premier, deuxième et les événements suivants de chaque jour. Les oublis peuvent les décaler. Horaires et intervalles nécessitent au moins 3 observations. C’est un résumé, pas un programme.",
+    "timeline": "Le fil de votre journée type",
+    "empty": "Continuez à enregistrer les repas et sommeils terminés. Les horaires habituels apparaîtront après au moins 3 observations par créneau.",
+    "enable": "Activez l’allaitement, le biberon ou le sommeil dans la personnalisation de l’accueil pour afficher cette vue.",
+    "nursingDuration": "Allaitement moyen : {{time}} ({{count}} tétées)",
+    "duration": "Durée moyenne : {{time}} ({{count}} saisies)",
+    "awakeBefore": "Éveil avant : {{time}} ({{count}} intervalles)",
+    "awakeAfter": "Éveil avant le prochain sommeil : {{time}} ({{count}} intervalles)",
+    "nextFeedGap": "Avant le prochain repas lacté : {{time}} ({{count}} intervalles)",
+    "around": "Vers {{time}}",
+    "learning": "Horaire encore en apprentissage",
+    "varies": "L’horaire varie selon les jours",
+    "napNumber": "Sieste {{number}}",
+    "nightNumber": "Sommeil de nuit {{number}}",
+    "feedNumber": "Repas lacté {{number}}",
+    "observations_one": "{{count}} observation enregistrée",
+    "observations_other": "{{count}} observations enregistrées",
+    "review": "{{count}} saisies invalides ou qui se chevauchent exclues. Vérifiez l’historique."
   }
 }
