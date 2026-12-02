@@ -1,15 +1,11 @@
 name: Watch UI and activity regression checks
 on:
   workflow_call:
-  push:
-    paths: ['native/watch/**', 'modules/nursing-queen-apple/ios/AppleSessionStore.swift', 'scripts/qa/*-check.swift', 'src/components/AppleSurfaces.tsx', 'src/i18n/locales/**', '.github/workflows/watch.yml']
-  pull_request:
-    paths: ['native/watch/**', 'modules/nursing-queen-apple/ios/AppleSessionStore.swift', 'scripts/qa/*-check.swift', 'src/components/AppleSurfaces.tsx', 'src/i18n/locales/**', '.github/workflows/watch.yml']
 permissions:
   contents: read
 jobs:
   watch:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

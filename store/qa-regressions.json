@@ -296,6 +296,15 @@
           "file": "__tests__/qa/androidBundleCheck.test.ts"
         }
       ]
+    },
+    {
+      "id": "NQ-032",
+      "report": "Web preview must parse dependency import.meta after SDK migration",
+      "tests": [
+        {
+          "file": "__tests__/qa/webCompatibility.test.ts"
+        }
+      ]
     }
   ],
   "deviceChecks": [

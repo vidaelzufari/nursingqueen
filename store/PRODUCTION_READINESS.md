@@ -26,7 +26,7 @@ Public rollout must follow user testing and physical-device QA.
 ## Store status observed before this candidate
 
 - Apple: version 1.0.0 build 28 uploaded to TestFlight on 2 December, processing at last check. This predates the SDK migration and the fixes in this candidate.
-- Google Play: app exists as `com.nursingqueen.app`. Trader status and terms URL are saved. Dashboard showed 1 of 12 setup tasks complete and no internal testing release.
+- Google Play: app exists as `com.nursingqueen.app`. Trader status and terms URL are saved. Dashboard initially showed 1 of 12 setup tasks complete and no internal testing release. The privacy URL and no-ads declaration were subsequently saved as drafts; neither has been submitted for public review.
 - Android first store candidate must be uploaded to Play Console. Android automatic submission is intentionally separate while the first upload and Play service-account setup are incomplete.
 - No public production rollout is authorized by this preparation record.
 
@@ -49,3 +49,7 @@ Public rollout must follow user testing and physical-device QA.
 - Battery runs, background/notifications, Watch labels/start/stop/sync, Live Activity and widgets on real devices. Do not reopen Watch scope if intentionally deferred; record it as deferred.
 - Review API 36 edge-to-edge layout, keyboard/insets, back navigation, accessibility text size and system photo-picker permissions on Android.
 - Complete store forms and review screenshots; obtain a dated tester report and acceptance decision before rollout.
+
+## Preview verification
+
+A separate localhost:8090 database with a synthetic Maya profile was used to save one Carrot meal, open Home → Tasted foods and open Carrot details. First/last dates and the saved meal were visible; browsing did not open a meal editor. A dependency import.meta parsing error in the SDK 54 web preview was corrected using Expo's client transform, with a regression test. Latest local gate: 576 tests pass across 58 suites, 32 reported-issue groups mapped.
