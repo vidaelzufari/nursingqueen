@@ -24,7 +24,7 @@ export function TimerIntegrations() {
     // eslint-disable-next-line @typescript-eslint/no-var-requires -- Load native modules lazily so older binaries can still log.
     void Promise.resolve().then(() => require("expo-notifications") as typeof import("expo-notifications")).then(n => {
       if (disposed) return;
-      n.setNotificationHandler({ handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: false }) });
+      n.setNotificationHandler({ handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
       const open = (response: import("expo-notifications").NotificationResponse | null) => {
         const route = response?.notification.request.content.data?.route;
         if (typeof route === "string" && (route === "/sleep" || /^\/entry\/nursing\/[a-zA-Z0-9-]+$/.test(route))) {
@@ -56,7 +56,7 @@ export function TimerIntegrations() {
           if (at > new Date() && !scheduled.some(n => n.identifier === identifier)) await notifications.scheduleNotificationAsync({
             identifier,
             content: { title: t(`timers.check_${item.kind}`), body: t("timers.body"), data: { route: item.kind === "sleep" ? "/sleep" : `/entry/nursing/${item.session!.id}` } },
-            trigger: at,
+            trigger: { type: notifications.SchedulableTriggerInputTypes.DATE, date: at },
           });
         }
         } catch { /* Reminder failures must not prevent Live Activity synchronization. */ }

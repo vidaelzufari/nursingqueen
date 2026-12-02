@@ -558,7 +558,9 @@
     "spoonValue_two": "{{count}} ملاعق",
     "spoonValue_few": "{{count}} ملاعق",
     "spoonValue_many": "{{count}} ملاعق",
-    "spoonValue_other": "{{count}} ملاعق"
+    "spoonValue_other": "{{count}} ملاعق",
+    "viewTasted": "الأطعمة التي تم تذوقها",
+    "notTasted": "لم يتم تذوقه بعد"
   },
   "foodAI": {
     "title": "التعرّف على الطعام",

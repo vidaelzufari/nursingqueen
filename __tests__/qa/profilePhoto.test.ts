@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { persistProfilePhoto, profilePhotoUri } from '@/services/profilePhoto';
-jest.mock('expo-file-system', () => ({ documentDirectory: 'file:///current-sandbox/Documents/', makeDirectoryAsync: jest.fn(async () => {}), copyAsync: jest.fn(async () => {}) }));
+jest.mock('expo-file-system/legacy', () => ({ documentDirectory: 'file:///current-sandbox/Documents/', makeDirectoryAsync: jest.fn(async () => {}), copyAsync: jest.fn(async () => {}) }));
 const os = Platform.OS;
 afterEach(() => { Object.defineProperty(Platform, 'OS', { configurable: true, value: os }); jest.clearAllMocks(); });
 it('copies native picker cache photos to durable documents and stores a relative reference', async () => {

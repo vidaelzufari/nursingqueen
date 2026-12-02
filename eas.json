@@ -25,7 +25,8 @@
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_YvJKHjlofiy3dW3kSVqKCw_Iyjd6Res",
         "EXPO_PUBLIC_FOOD_AI_ENABLED": "false",
         "EXPO_PUBLIC_MONETIZATION_MODE": "free",
-        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false"
+        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "environment": "development"
     },
@@ -49,7 +50,8 @@
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_YvJKHjlofiy3dW3kSVqKCw_Iyjd6Res",
         "EXPO_PUBLIC_FOOD_AI_ENABLED": "false",
         "EXPO_PUBLIC_MONETIZATION_MODE": "free",
-        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false"
+        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "environment": "preview"
     },
@@ -73,7 +75,8 @@
         "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_YvJKHjlofiy3dW3kSVqKCw_Iyjd6Res",
         "EXPO_PUBLIC_FOOD_AI_ENABLED": "false",
         "EXPO_PUBLIC_MONETIZATION_MODE": "free",
-        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false"
+        "EXPO_PUBLIC_MULTILINGUAL_ENABLED": "false",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       },
       "environment": "production"
     }

@@ -9,7 +9,7 @@ on:
         description: Beta platform (Android requires Play service-account credentials)
         type: choice
         options: [ios, android, all]
-        default: ios
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON(github.event_name == 'push' && '["ios"]' || inputs.platform == 'android' && '["android"]' || inputs.platform == 'all' && '["ios","android"]' || '["ios"]') }}
+        platform: ${{ fromJSON(github.event_name == 'push' && '["ios","android"]' || inputs.platform == 'android' && '["android"]' || inputs.platform == 'all' && '["ios","android"]' || '["ios"]') }}
     env:
       ASC_APP_ID: ${{ vars.ASC_APP_ID }}
       EXPO_APPLE_TEAM_ID: XR3BKK4C9Y
@@ -47,5 +47,23 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
       - name: Verify Expo project
         run: eas project:info
-      - name: Build and enqueue beta store submission
-        run: eas build --platform ${{ matrix.platform }} --profile production --auto-submit-with-profile internal --non-interactive --wait
+      - name: Build and submit iOS to TestFlight
+        if: matrix.platform == 'ios'
+        run: eas build --platform ios --profile production --auto-submit-with-profile internal --non-interactive --wait
+      - name: Build Android store candidate
+        if: matrix.platform == 'android'
+        run: eas build --platform android --profile production --non-interactive --wait --json > android-build.json
+      - name: Validate Android native libraries
+        if: matrix.platform == 'android'
+        run: |
+          BUILD_URL=$(node -e 'const b=require("./android-build.json");const x=Array.isArray(b)?b[0]:b;if(x.status!=="FINISHED"||!x.artifacts?.buildUrl)process.exit(1);console.log(x.artifacts.buildUrl)')
+          curl --fail --location --retry 3 "$BUILD_URL" --output nursing-queen-candidate.aab
+          python3 scripts/qa/android-bundle-check.py nursing-queen-candidate.aab
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'android'
+        with:
+          name: android-store-candidate-${{ github.sha }}
+          path: |
+            android-build.json
+            nursing-queen-candidate.aab
+          retention-days: 14

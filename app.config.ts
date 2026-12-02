@@ -26,6 +26,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: APP_SCHEME,
   version: "1.0.0",
   orientation: "portrait",
+  newArchEnabled: false,
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
   splash: {
@@ -65,7 +66,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       foregroundImage: "./assets/adaptive-icon-foreground.png",
       backgroundColor: "#873B7D",
     },
-    permissions: ["READ_MEDIA_IMAGES", "CAMERA"],
+    permissions: ["CAMERA"],
+    blockedPermissions: ["android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.RECORD_AUDIO"],
   },
   web: {
     bundler: "metro",
@@ -79,20 +81,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "./plugins/withAppleSurfaces.js",
     "expo-notifications",
     "expo-live-activity",
-    ["expo-build-properties", { ios: { deploymentTarget: "15.1" }, android: { minSdkVersion: 24 } }],
-    // expo-sqlite is intentionally NOT listed here: it has no config plugin
-    // (no app.plugin.js) and autolinks natively without one. Listing it
-    // makes Expo's resolver import the package to probe whether its main
-    // export happens to be a plugin, which trips an internal ESM-resolution
-    // bug in this expo-sqlite version and fails the whole config read.
+    ["expo-build-properties", { ios: { deploymentTarget: "15.1" }, android: { minSdkVersion: 24, compileSdkVersion: 36, targetSdkVersion: 36 } }],
+    "expo-sqlite",
     "expo-updates",
     ["expo-image-picker", {
+      microphonePermission: false,
       photosPermission: "Choose a photo for your baby's profile, a food or a special moment. Photos are stored only on this device.",
       cameraPermission: "Take a photo to personalize your baby's profile. The photo is stored only on this device.",
     }],
     "./plugins/withLocalizedPermissions.js",
     [
-      "sentry-expo",
+      "@sentry/react-native/expo",
       {
         organization: process.env.SENTRY_ORG ?? "",
         project: process.env.SENTRY_PROJECT ?? "",

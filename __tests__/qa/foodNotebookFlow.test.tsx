@@ -3,9 +3,10 @@ import {render,fireEvent} from '@testing-library/react-native';import {TextInput
 import FoodsScreen from '../../app/foods';import {palettes,spacing,radii,typeScale,shadows} from '@/theme/tokens';
 const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows,mode:'light'};
 const mockSave=jest.fn(),mockRefresh=jest.fn(),mockReplace=jest.fn(),mockPush=jest.fn();
-const mockFoods=['carrot','zucchini'].map(id=>({id,catalogKey:id,name:null,photoUri:null,planned:false}));
+let mockParams: {tab?:string}={};
+const mockFoods=['carrot','zucchini'].map(id=>({id,catalogKey:id,name:null,photoUri:null,planned:false,firstAt:null as string|null,lastAt:null as string|null}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})}));
-jest.mock('expo-router',()=>({useRouter:()=>({push:mockPush,replace:mockReplace,canGoBack:()=>false}),useLocalSearchParams:()=>({})}));
+jest.mock('expo-router',()=>({useRouter:()=>({push:mockPush,replace:mockReplace,canGoBack:()=>false}),useLocalSearchParams:()=>mockParams}));
 jest.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key,i18n:{resolvedLanguage:'en',language:'en'}})}));
 jest.mock('@/theme/ThemeProvider',()=>({useTheme:()=>mockTheme}));
 jest.mock('@/components/ScreenBack',()=>({ScreenBack:()=>null}));
@@ -26,4 +27,11 @@ it.each(['planned','tasted'])('searches the entire catalogue from %s, selects mu
  fireEvent.changeText(screen.getByTestId('foods-search'),'car');fireEvent.press(screen.getByTestId('food-carrot'));
  expect(mockSave).not.toHaveBeenCalled();fireEvent.press(screen.getByTestId('foods-compose-meal'));
  expect(mockPush).toHaveBeenCalledWith({pathname:'/modals/meal-entry',params:{foods:JSON.stringify(['zucchini','carrot'])}});
+});
+
+it('opens the tasted list directly, then opens read-only food details instead of logging a meal',()=>{
+ mockParams={tab:'tasted'};mockFoods[0]!.firstAt='2026-11-01T12:00:00Z';mockFoods[0]!.lastAt='2026-11-02T12:00:00Z';
+ try {const s=render(<FoodsScreen/>);expect(s.getByTestId('food-carrot')).toBeTruthy();expect(s.queryByTestId('food-zucchini')).toBeNull();
+ fireEvent.press(s.getByTestId('food-carrot'));expect(mockPush).toHaveBeenCalledWith({pathname:'/foods/[id]',params:{id:'carrot'}});expect(mockSave).not.toHaveBeenCalled();}
+ finally {mockParams={};mockFoods[0]!.firstAt=null;mockFoods[0]!.lastAt=null;}
 });

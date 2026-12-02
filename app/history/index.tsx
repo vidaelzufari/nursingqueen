@@ -82,7 +82,7 @@ export default function HistoryScreen() {
   return (
     <AppShell>
       <View style={{ padding: theme.spacing.lg, paddingBottom: 8, paddingTop: 24, gap: 14 }}>
-        <PageHeader title={t("history.title")} subtitle={t("refresh.historySubtitle")} action={<Button label={t("refresh.add")} icon={<Icon name="plus" color={theme.colors.accentContrast} size={16} />} onPress={() => router.push("/")} style={{ minHeight: 44, paddingHorizontal: 12 }} />} />
+        <PageHeader title={t("history.title")} subtitle={t("refresh.historySubtitle")} action={<Button label={t("refresh.add")} icon={<Icon name="plus" color={theme.colors.accentContrast} size={16} />} onPress={() => router.push("/log")} style={{ minHeight: 44, paddingHorizontal: 12 }} />} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {(["all", "nursing", "pump", "bottle", "sleep", "solids"] as const).map(kind => <Pressable key={kind} accessibilityRole="button" accessibilityState={{ selected: filter === kind }} onPress={() => setFilter(kind)} style={{ minHeight: 44, paddingHorizontal: 18, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: filter === kind ? theme.colors.accent : theme.colors.surface, borderWidth: 1, borderColor: filter === kind ? theme.colors.accent : theme.colors.border }}><Text style={[theme.type.bodyStrong, { color: filter === kind ? theme.colors.accentContrast : theme.colors.textSecondary }]}>{t(kind === "all" ? "refresh.all" : `refresh.${kind === "nursing" ? "feed" : kind}`)}</Text></Pressable>)}
         </ScrollView>
@@ -95,7 +95,7 @@ export default function HistoryScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListEmptyComponent={
-          <EmptyState icon="history" title={t(rows.length ? "refresh.emptySearch" : "design.historyEmpty")} message={t(rows.length ? "refresh.emptySearchHint" : "design.historyHint")} actionLabel={t("refresh.addSession")} onAction={() => router.push("/")} />
+          <EmptyState icon="history" title={t(rows.length ? "refresh.emptySearch" : "design.historyEmpty")} message={t(rows.length ? "refresh.emptySearchHint" : "design.historyHint")} actionLabel={t("refresh.addSession")} onAction={() => router.push("/log")} />
         }
         renderItem={({ item, index }) => (
           <EntryRow

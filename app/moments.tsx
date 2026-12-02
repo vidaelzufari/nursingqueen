@@ -19,7 +19,7 @@ import {persistProfilePhoto,profilePhotoUri} from "@/services/profilePhoto";
 const DATE_FORMAT="yyyy-MM-dd HH:mm";
 export default function MomentsScreen(){
  const theme=useTheme(),{t}=useTranslation(),router=useRouter(),baby=useActiveBaby();
- const loadedId=useRef<string|undefined>();
+ const loadedId=useRef<string|undefined>(undefined);
  const {id}=useLocalSearchParams<{id?:string}>();
  const moments=useMomentStore(s=>s.moments),refresh=useMomentStore(s=>s.refresh);
  const [editing,setEditing]=useState(Boolean(id)),[entryId,setEntryId]=useState<string|undefined>(id);
@@ -30,7 +30,7 @@ export default function MomentsScreen(){
  };
  useEffect(()=>{if(id&&loadedId.current!==id&&moments.some(m=>m.id===id)){loadedId.current=id;open(id);}},[id,moments]); // eslint-disable-line react-hooks/exhaustive-deps
  const pick=async()=>{setBusy(true);try{
-  const permission=await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted){setError(true);return;}
+  const permission=Platform.OS==="android"?{granted:true}:await ImagePicker.requestMediaLibraryPermissionsAsync();if(!permission.granted){setError(true);return;}
   const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:ImagePicker.MediaTypeOptions.Images,quality:0.85,base64:Platform.OS==="web"});
   if(!result.canceled&&result.assets[0])setPhoto(await persistProfilePhoto(result.assets[0].uri,result.assets[0].base64));
  }catch{setError(true);}finally{setBusy(false);}};

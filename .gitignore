@@ -31,3 +31,6 @@ expo-env.d.ts
 # @end expo-cli
 # Generated from pinned sql.js during installation
 /public/vendor/
+
+# Generated QA evidence stays in workflow artifacts
+/artifacts/automated-qa/

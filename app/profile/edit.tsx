@@ -40,7 +40,7 @@ export default function EditProfileScreen() {
   const [weightText, setWeightText] = useState("");
 
   const handlePickPhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const permission = Platform.OS === "android" ? { granted: true } : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return;
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.Images, quality: 0.8, base64: Platform.OS === "web", allowsEditing: true, aspect: [1, 1] });
     if (!result.canceled && result.assets[0]) { try { setPhotoUri(await persistProfilePhoto(result.assets[0].uri, result.assets[0].base64)); } catch { useFeedbackStore.getState().show(t("profile.photoError")); } }

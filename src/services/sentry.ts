@@ -1,4 +1,4 @@
-import * as Sentry from "sentry-expo";
+import * as Sentry from "@sentry/react-native";
 
 /**
  * Crash reporting only — no analytics SDK, no accounts, no cloud sync in
@@ -12,7 +12,7 @@ export function initSentry(): void {
 
   Sentry.init({
     dsn,
-    enableInExpoDevelopment: false,
+    enabled: !__DEV__,
     debug: false,
     tracesSampleRate: 0,
     beforeSend: scrubEvent,
@@ -22,14 +22,14 @@ export function initSentry(): void {
 
 const PII_KEYS = new Set(["name", "note", "notes", "photoUri", "photo_uri", "dateOfBirth", "date_of_birth"]);
 
-function scrubEvent(event: Sentry.Native.Event): Sentry.Native.Event {
+function scrubEvent(event: Sentry.ErrorEvent): Sentry.ErrorEvent {
   if (event.extra) event.extra = scrubObject(event.extra);
   if (event.contexts) event.contexts = scrubObject(event.contexts) as typeof event.contexts;
   event.user = undefined; // no accounts, never attach user identity
   return event;
 }
 
-function scrubBreadcrumb(breadcrumb: Sentry.Native.Breadcrumb): Sentry.Native.Breadcrumb | null {
+function scrubBreadcrumb(breadcrumb: Sentry.Breadcrumb): Sentry.Breadcrumb | null {
   if (breadcrumb.data) breadcrumb.data = scrubObject(breadcrumb.data);
   return breadcrumb;
 }

@@ -17,7 +17,7 @@ jest.mock("expo-haptics", () => ({
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
 
-jest.mock("sentry-expo", () => ({
+jest.mock("@sentry/react-native", () => ({
   init: jest.fn(),
   Native: {},
 }));

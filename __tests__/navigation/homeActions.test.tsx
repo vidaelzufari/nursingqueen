@@ -2,7 +2,7 @@ import { HOME_ACTIVITIES, HomeActivity } from "@/domain/homePreferences";
 import { useBabyStore } from "@/store/useBabyStore";
 import { babyRepository } from "@/db/repositories";
 import React from "react";
-import { Text } from "react-native";
+import { Text, StyleSheet } from "react-native";
 import { act, render, fireEvent } from "@testing-library/react-native";
 import HomeScreen from "../../app/index";
 import { SessionDock } from "@/components/SessionDock";
@@ -163,4 +163,19 @@ it("opens the day summary and Moments independently from their Home shortcuts", 
   expect(mockPush).toHaveBeenLastCalledWith("/analytics");
   fireEvent.press(screen.getByTestId("home-moments"));
   expect(mockPush).toHaveBeenLastCalledWith("/moments");
+});
+
+it("keeps day and Moments shortcuts content-sized without viewport-height flex expansion", () => {
+ const screen=render(<HomeScreen />);
+ for(const id of ["home-day","home-moments"]) {
+  const style=StyleSheet.flatten(screen.getByTestId(id).props.style);
+  expect(style.flex).toBeUndefined();
+  expect(style.height).toBeUndefined();
+  expect(style.width).toBe("48%");
+ }
+});
+
+it('opens the tasted food notebook directly from Home',()=>{
+ const screen=render(<HomeScreen/>);fireEvent.press(screen.getByTestId('home-view-tasted'));
+ expect(mockPush).toHaveBeenCalledWith({pathname:'/foods',params:{tab:'tasted'}});
 });

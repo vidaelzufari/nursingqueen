@@ -550,7 +550,9 @@
     "spoonValue_two": "{{count}} cuillères",
     "spoonValue_few": "{{count}} cuillères",
     "spoonValue_many": "{{count}} cuillères",
-    "spoonValue_other": "{{count}} cuillères"
+    "spoonValue_other": "{{count}} cuillères",
+    "viewTasted": "Aliments déjà goûtés",
+    "notTasted": "Pas encore goûté"
   },
   "foodAI": {
     "title": "Reconnaître un aliment",

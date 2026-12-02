@@ -23,12 +23,17 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test -- --ci --coverage --runInBand
+      - run: npm run qa:regressions
       - name: Export both native bundles
         run: npx expo export --platform ios --platform android --output-dir dist-ci
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-${{ github.run_id }}-${{ github.run_attempt }}
-          path: coverage
+          path: |
+            coverage
+            artifacts/automated-qa
           retention-days: 14
+  apple-native:
+    name: Apple Watch native regression checks
+    uses: ./.github/workflows/watch.yml

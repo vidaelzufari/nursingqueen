@@ -1,10 +1,10 @@
 import { Platform } from 'react-native';
-import * as FS from 'expo-file-system';
+import * as FS from 'expo-file-system/legacy';
 import { babyRepository } from '@/db/repositories/babyRepository';
 import { recoverProfilePhotos } from '@/services/profilePhotoRecovery';
 const original='file:///old-container/Library/Caches/ImagePicker/baby.jpg';
 const mockUpdate=jest.fn();
-jest.mock('expo-file-system',()=>({documentDirectory:'file:///current/Documents/',cacheDirectory:'file:///current/Library/Caches/',getInfoAsync:jest.fn(),makeDirectoryAsync:jest.fn(),copyAsync:jest.fn()}));
+jest.mock('expo-file-system/legacy',()=>({documentDirectory:'file:///current/Documents/',cacheDirectory:'file:///current/Library/Caches/',getInfoAsync:jest.fn(),makeDirectoryAsync:jest.fn(),copyAsync:jest.fn()}));
 jest.mock('@/db/repositories/babyRepository',()=>({babyRepository:{listAll:jest.fn(),getById:jest.fn(),update:(...args:unknown[])=>mockUpdate(...args)}}));
 beforeEach(()=>{jest.clearAllMocks();Object.defineProperty(Platform,'OS',{configurable:true,value:'ios'});(babyRepository.listAll as jest.Mock).mockReturnValue([{id:'baby',photoUri:original}]);(babyRepository.getById as jest.Mock).mockReturnValue({photoUri:original});});
 it('recovers a surviving cache photo in the new sandbox and persists a relative reference',async()=>{

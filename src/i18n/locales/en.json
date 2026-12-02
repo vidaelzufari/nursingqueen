@@ -550,7 +550,9 @@
     "spoonValue_two": "{{count}} spoonfuls",
     "spoonValue_few": "{{count}} spoonfuls",
     "spoonValue_many": "{{count}} spoonfuls",
-    "spoonValue_other": "{{count}} spoonfuls"
+    "spoonValue_other": "{{count}} spoonfuls",
+    "viewTasted": "Tasted foods",
+    "notTasted": "Not tasted yet"
   },
   "foodAI": {
     "title": "Recognize food",

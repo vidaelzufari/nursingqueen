@@ -1,5 +1,5 @@
 import React,{useRef,useState} from 'react';
-import {ActivityIndicator,Image,Text,View} from 'react-native';
+import {ActivityIndicator,Image,Text,View,Platform} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {useRouter} from 'expo-router';import {useTranslation} from 'react-i18next';
 import {Screen} from '@/components/Screen';import {ScreenBack} from '@/components/ScreenBack';import {Button,Card} from '@/components';import {Field} from '@/components/Field';
@@ -10,7 +10,7 @@ export default function ScanFood(){
  const [photo,setPhoto]=useState<{uri:string;base64:string}|null>(null);const [suggestions,setSuggestions]=useState<FoodSuggestion[]|null>(null);const [busy,setBusy]=useState(false);const lock=useRef(false);const alive=useRef(true);React.useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const [error,setError]=useState('');const configured=foodRecognitionConfigured();
  const choose=async(camera:boolean)=>{if(lock.current)return;setError('');try{
-  const permission=camera?await ImagePicker.requestCameraPermissionsAsync():await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const permission=camera?await ImagePicker.requestCameraPermissionsAsync():Platform.OS==='android'?{granted:true}:await ImagePicker.requestMediaLibraryPermissionsAsync();
   if(!permission.granted){setError('permission');return;}
   const options={mediaTypes:ImagePicker.MediaTypeOptions.Images,base64:true,quality:.5,allowsEditing:true};
   const result=camera?await ImagePicker.launchCameraAsync(options):await ImagePicker.launchImageLibraryAsync(options);

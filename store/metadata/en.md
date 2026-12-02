@@ -1,35 +1,39 @@
-# Title
+# Store listing draft — English MVP
 
+## Title
 The Nursing Queen
 
-## Subtitle
+## Google Play short description
+Track feeds, sleep, pumping, solid foods and your baby's little milestones.
 
-Nursing, pumping & bottles
-
-## Promotional text
-
-One-tap logging for nursing, pumping, and bottles — plus gentle, personalized guidance. Fully private, on your device. No account needed.
+## Apple subtitle
+Feeds, sleep & little moments
 
 ## Description
+One place for the everyday moments of caring for your baby.
 
-The Nursing Queen turns feeding tracking into one tap, not one more chore. Start a nursing session, log a pump, or record a bottle in seconds — right from a simple four-button home screen — so you can put the phone down and get back to your baby.
+The Nursing Queen helps parents record nursing, bottles, pumping, sleep and solid foods, with a home screen that shows the activities they choose to follow.
 
-Everything you log stays organized in a clear history you can edit anytime, and every baby profile lives entirely on your device. There's no account to create and nothing to sync — just you, your baby, and your own log.
+- Start and finish nursing and sleep timers, or correct a session's recorded times.
+- Add bottle and pumping amounts in ml or oz and complete missing details later.
+- Keep naps and night sleep distinct.
+- Record meals with several foods, spoon counts, optional volumes and notes.
+- Browse foods to try and foods already tasted, with first and most recent tasting dates.
+- Keep a food notebook with photos and an allergen checklist based on recorded foods.
+- Review today's timeline and totals, next estimated feed/sleep windows and a Typical day based on recent records.
+- Track weight in kg and save special milestones with photos.
+- Personalize Home and choose light, dark or extra-dim appearance.
 
-When you're ready for more, Queen Unlock adds a gentle advisor that learns your baby's own rhythm — general guidance based on your logs, never medical advice — plus stash tracking that tells you what to use next and flags anything nearing the end of its guidance window.
+On compatible Apple devices, timer Live Activities and the companion Apple Watch app provide additional ways to follow sessions. Availability depends on the device and system settings. These Apple features are not available on Android.
 
-**Key features**
-- One-tap logging for nursing, pumping, and bottles
-- Gentle, personalized recommendations based on your baby's own patterns (Queen Unlock)
-- Stash tracking with fridge, freezer, and thawed-milk expiry guidance (Queen Unlock)
-- Private and local-first — no account, no cloud, no sign-up
-- Light, dark, and extra-dim night themes for late-night feeds
-- Multiple baby profiles, with weight tracking for each
+The initial release is free, in English, for one child. Core tracking does not require an account. Baby profiles and journal records are stored on your device.
 
-The Nursing Queen offers general guidance based on your own logs — it is not medical advice, and it's never a substitute for your pediatrician or lactation consultant.
+Predictions are estimates based on recorded patterns and general age context. They are not a fixed schedule or medical advice. Follow your baby's cues and ask a qualified professional about health or feeding concerns.
 
-Logging, history, and baby profiles are free forever. Queen Unlock — personalized recommendations and stash forecasting — is a single one-time purchase, yours for life, with no subscription.
+Only advertise optional photo recognition or social sign-in once enabled and verified in the exact store binary. These features are not part of this listing's launch promise.
 
-## Keywords
-
-breastfeeding,nursing,pump log,baby tracker,bottle log,feeding log,breast milk,newborn,lactation
+## Links to verify in the store consoles
+Support: https://blumea.ae/nursing-queen/support
+Privacy: https://blumea.ae/nursing-queen/privacy
+Terms: https://blumea.ae/nursing-queen/terms
+Contact: info@blumea.ae

@@ -2,10 +2,10 @@ import React from 'react';import * as Haptics from 'expo-haptics';
 import {render,fireEvent} from '@testing-library/react-native';import {TextInput} from 'react-native';
 import MealEntry from '../../app/modals/meal-entry';import {palettes,spacing,radii,typeScale,shadows} from '@/theme/tokens';
 const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows,mode:'light'};
-const mockSave=jest.fn(),mockRefresh=jest.fn(),mockReplace=jest.fn();
+const mockSave=jest.fn(),mockRefresh=jest.fn(),mockReplace=jest.fn(),mockPush=jest.fn();
 const mockFoods=['carrot','zucchini'].map(id=>({id,catalogKey:id,name:null,photoUri:null,planned:false}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:20,left:0,right:0})}));
-jest.mock('expo-router',()=>({useRouter:()=>({replace:mockReplace,canGoBack:()=>false}),useLocalSearchParams:()=>({})}));
+jest.mock('expo-router',()=>({useRouter:()=>({replace:mockReplace,push:mockPush,canGoBack:()=>false}),useLocalSearchParams:()=>({})}));
 jest.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key,i18n:{resolvedLanguage:'en',language:'en'}})}));
 jest.mock('@/theme/ThemeProvider',()=>({useTheme:()=>mockTheme}));
 jest.mock('@/components/ScreenBack',()=>({ScreenBack:()=>null}));
@@ -30,4 +30,9 @@ it('starts with search and no catalogue, supports several foods, clears suggesti
 });
 it('can remove a selected food and cannot save an empty meal',()=>{
  const screen=render(<MealEntry/>);fireEvent.changeText(screen.getByTestId('meal-search'),'car');fireEvent.press(screen.getByTestId('meal-food-carrot'));fireEvent.press(screen.getByText('× Carrot'));fireEvent.press(screen.getByTestId('meal-save'));expect(mockSave).not.toHaveBeenCalled();
+});
+
+it('opens Tasted foods without saving or discarding the draft meal',()=>{
+ const screen=render(<MealEntry/>);fireEvent.press(screen.getByTestId('meal-view-tasted'));
+ expect(mockPush).toHaveBeenCalledWith({pathname:'/foods',params:{tab:'tasted'}});expect(mockSave).not.toHaveBeenCalled();expect(mockReplace).not.toHaveBeenCalled();
 });

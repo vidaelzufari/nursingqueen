@@ -1,0 +1,343 @@
+{
+  "automated": [
+    {
+      "id": "NQ-001",
+      "report": "History Add returned to Home",
+      "tests": [
+        {
+          "file": "__tests__/navigation/historyFilters.test.tsx",
+          "contains": "opens the activity chooser"
+        },
+        {
+          "file": "__tests__/navigation/addActivity.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-002",
+      "report": "Home day and Moments cards stretched to screen height",
+      "tests": [
+        {
+          "file": "__tests__/navigation/homeActions.test.tsx",
+          "contains": "content-sized"
+        }
+      ]
+    },
+    {
+      "id": "NQ-003",
+      "report": "Save did not finish the active feed",
+      "tests": [
+        {
+          "file": "__tests__/navigation/editEntry.test.tsx",
+          "contains": "finishes an active feed on save"
+        }
+      ]
+    },
+    {
+      "id": "NQ-004",
+      "report": "Changing sleep start stopped the session",
+      "tests": [
+        {
+          "file": "__tests__/navigation/sleepEdit.test.tsx",
+          "contains": "saves a revised start"
+        }
+      ]
+    },
+    {
+      "id": "NQ-005",
+      "report": "Nursing milk amount could not be edited",
+      "tests": [
+        {
+          "file": "__tests__/navigation/editEntry.test.tsx",
+          "contains": "edit nursing milk volume"
+        }
+      ]
+    },
+    {
+      "id": "NQ-006",
+      "report": "Bottle and pumping amounts, duplicate taps, retries and split totals",
+      "tests": [
+        {
+          "file": "__tests__/qa/bottlePumpFlow.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-007",
+      "report": "Bottle and pumping database integrity and round-trip editing",
+      "tests": [
+        {
+          "file": "__tests__/qa/bottlePumpDatabase.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-008",
+      "report": "Weight entered in kg was missing or incorrectly saved",
+      "tests": [
+        {
+          "file": "__tests__/navigation/profileSetup.test.tsx",
+          "contains": "decimal kg"
+        }
+      ]
+    },
+    {
+      "id": "NQ-009",
+      "report": "Profile photo lost following build update",
+      "tests": [
+        {
+          "file": "__tests__/qa/profilePhotoRecovery.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-010",
+      "report": "Raw translation keys instead of age in months and days",
+      "tests": [
+        {
+          "file": "__tests__/qa/ageLabel.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-011",
+      "report": "Food autocomplete failed on To try and Tasted tabs",
+      "tests": [
+        {
+          "file": "__tests__/qa/foodNotebookFlow.test.tsx",
+          "contains": "searches the entire catalogue"
+        }
+      ]
+    },
+    {
+      "id": "NQ-012",
+      "report": "Meal search first, multiple selections and explicit save",
+      "tests": [
+        {
+          "file": "__tests__/qa/mealEntryFlow.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-013",
+      "report": "Photo recognition consent, editable results, cancel and errors",
+      "tests": [
+        {
+          "file": "__tests__/qa/foodScanFlow.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-014",
+      "report": "Disabled photo AI must not transmit images",
+      "tests": [
+        {
+          "file": "__tests__/qa/foodRecognitionAvailability.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-015",
+      "report": "Food catalogue photos, rice cereal, spoons and meal types",
+      "tests": [
+        {
+          "file": "__tests__/qa/foods.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-016",
+      "report": "Allergen groups and custom ingredients",
+      "tests": [
+        {
+          "file": "__tests__/domain/allergens.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-017",
+      "report": "Live Activities preference reset on build upgrade",
+      "tests": [
+        {
+          "file": "__tests__/qa/settingsUpgrade.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-018",
+      "report": "Concurrent Live Activities disappeared or used the wrong sleep type",
+      "tests": [
+        {
+          "file": "__tests__/qa/liveActivityTransitions.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-019",
+      "report": "An ended native activity was reused instead of recreated",
+      "tests": [
+        {
+          "file": "__tests__/qa/liveActivityNativePatch.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-020",
+      "report": "Forecast timing, multiple windows, insufficient data and invalid logs",
+      "tests": [
+        {
+          "file": "__tests__/domain/forecast.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-021",
+      "report": "Typical day nap averages and ordinal nap/feed windows",
+      "tests": [
+        {
+          "file": "__tests__/domain/typicalDay.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-022",
+      "report": "Typical day range and Daily view navigation",
+      "tests": [
+        {
+          "file": "__tests__/navigation/typicalDay.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-023",
+      "report": "MVP allows one baby and keeps hidden active controls reachable",
+      "tests": [
+        {
+          "file": "__tests__/navigation/homeActions.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-024",
+      "report": "Splash minimum duration and accessibility",
+      "tests": [
+        {
+          "file": "__tests__/qa/launchTiming.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-025",
+      "report": "Missing literal translations in screens",
+      "tests": [
+        {
+          "file": "__tests__/qa/translationUsage.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-026",
+      "report": "Apple and Google sign-in errors and secure sessions",
+      "tests": [
+        {
+          "file": "__tests__/services/socialAuth.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-027",
+      "report": "Milestone records with photos persist without duplicate writes",
+      "tests": [
+        {
+          "file": "__tests__/db/moments.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-028",
+      "report": "A failed or missing automated test must block release",
+      "tests": [
+        {
+          "file": "__tests__/qa/releaseGate.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-029",
+      "report": "Reminders schedule/cancel without duplicate notifications or unrelated cancellation",
+      "tests": [
+        {
+          "file": "__tests__/qa/timerReminders.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-030",
+      "report": "Tasted foods was hard to find and every food opened Log a meal",
+      "tests": [
+        {
+          "file": "__tests__/navigation/foodDetails.test.tsx"
+        },
+        {
+          "file": "__tests__/qa/foodNotebookFlow.test.tsx",
+          "contains": "read-only food details"
+        },
+        {
+          "file": "__tests__/qa/mealEntryFlow.test.tsx",
+          "contains": "opens Tasted foods"
+        }
+      ]
+    },
+    {
+      "id": "NQ-031",
+      "report": "Android native library compatibility must be checked before distribution",
+      "tests": [
+        {
+          "file": "__tests__/qa/androidBundleCheck.test.ts"
+        }
+      ]
+    }
+  ],
+  "deviceChecks": [
+    {
+      "id": "DEVICE-01",
+      "report": "iOS upgrade 27/28 to candidate: photo, weight, history and enabled Live Activities survive; intentionally disabled remains off."
+    },
+    {
+      "id": "DEVICE-02",
+      "report": "Lock Screen and Dynamic Island timers: start, stop, edit, concurrent sessions, system permissions, reboot, force quit and expired ActivityKit session."
+    },
+    {
+      "id": "DEVICE-03",
+      "report": "Apple Watch: sleep never shows feed/side controls, start/stop isolation, delayed acknowledgements, offline reconnection and paired iPhone sync."
+    },
+    {
+      "id": "DEVICE-04",
+      "report": "Widgets: gallery discovery after install, size families, snapshots, stale data, interaction, dark/lock-screen rendering."
+    },
+    {
+      "id": "DEVICE-05",
+      "report": "Battery/thermal/background measurement with screen on/off, two timers, reminders and idle baseline on Android and iPhone."
+    },
+    {
+      "id": "DEVICE-06",
+      "report": "Visual review across small/large screens, Dynamic Type, safe areas, keyboard, icons, buttons, dropdowns, all date pickers and night versus nap styles."
+    },
+    {
+      "id": "DEVICE-07",
+      "report": "Real camera/library photo persistence, limited or denied permissions, HEIC, cloud-only photos, low storage and app update."
+    },
+    {
+      "id": "DEVICE-08",
+      "report": "Real Apple/Google OAuth credentials, cancellations and offline service errors; real AI quota/billing and editable photo recognition when enabled."
+    },
+    {
+      "id": "DEVICE-09",
+      "report": "Android signed release on Android 16/API 36 and 16 KB page-size device: install, cold start, SQLite upgrade, edge-to-edge layout, back navigation and reminders."
+    },
+    {
+      "id": "DEVICE-10",
+      "report": "Store review declarations, privacy/support/terms links, screenshot legibility, English launch copy and no unsupported paid/AI feature claims."
+    }
+  ]
+}

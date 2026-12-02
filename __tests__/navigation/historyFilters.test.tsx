@@ -1,17 +1,18 @@
 import React from "react";
-import { Text as MockText } from "react-native";
+import { Text as MockText, Pressable as MockPressable } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import HistoryScreen from "../../app/history";
 import { palettes, spacing, radii, typeScale, shadows } from "@/theme/tokens";
 
 const mockTheme = { colors: palettes.light, spacing, radii, type: typeScale, shadows };
 jest.mock("@/theme/ThemeProvider", () => ({ useTheme: () => mockTheme }));
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn() }) }));
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush, replace: jest.fn() }) }));
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock("@/navigation/AppShell", () => ({ AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
-jest.mock("@/components/PageHeader", () => ({ PageHeader: () => null }));
+
 jest.mock("@/components", () => ({
-  Button: () => null,
+  Button: ({label,onPress}: {label:string;onPress:()=>void}) => <MockPressable accessibilityRole="button" onPress={onPress}><MockText>{label}</MockText></MockPressable>,
   EntryRow: ({ title, detailLabel }: { title: string; detailLabel: string }) => <MockText>{title} {detailLabel}</MockText>,
 }));
 jest.mock("@/store/useSettingsStore", () => ({ useSettingsStore: (s: (v: object) => unknown) => s({ unit: "ml" }) }));
@@ -36,4 +37,11 @@ it("combines the selected activity with a note search and restores the list when
   fireEvent.press(screen.getByText("refresh.all"));
   expect(screen.getByText(/history.nursingTitle/)).toBeTruthy();
   expect(screen.getByText(/history.pumpTitle/)).toBeTruthy();
+});
+
+it("opens the activity chooser from History Add instead of returning to Home", () => {
+ const screen=render(<HistoryScreen />);
+ fireEvent.press(screen.getByRole("button", {name:"refresh.add"}));
+ expect(mockPush).toHaveBeenCalledWith("/log");
+ expect(mockPush).not.toHaveBeenCalledWith("/");
 });
