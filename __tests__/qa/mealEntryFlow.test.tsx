@@ -1,6 +1,7 @@
 import React from 'react';import * as Haptics from 'expo-haptics';
-import {render,fireEvent} from '@testing-library/react-native';import {TextInput} from 'react-native';
+import {render,fireEvent,act} from '@testing-library/react-native';import {TextInput} from 'react-native';
 import MealEntry from '../../app/modals/meal-entry';import {palettes,spacing,radii,typeScale,shadows} from '@/theme/tokens';
+const MockTextInput=TextInput;
 const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows,mode:'light'};
 const mockSave=jest.fn(),mockRefresh=jest.fn(),mockReplace=jest.fn(),mockPush=jest.fn();
 const mockFoods=['carrot','zucchini'].map(id=>({id,catalogKey:id,name:null,photoUri:null,planned:false}));
@@ -9,7 +10,7 @@ jest.mock('expo-router',()=>({useRouter:()=>({replace:mockReplace,push:mockPush,
 jest.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key,i18n:{resolvedLanguage:'en',language:'en'}})}));
 jest.mock('@/theme/ThemeProvider',()=>({useTheme:()=>mockTheme}));
 jest.mock('@/components/ScreenBack',()=>({ScreenBack:()=>null}));
-jest.mock('@/components/DateTimeField',()=>({DateTimeField:()=>null}));
+jest.mock('@/components/DateTimeField',()=>({DateTimeField:(props:object)=><MockTextInput {...props} testID='meal-time' onChangeText={(props as {onChange:(value:string)=>void}).onChange}/>}));
 jest.mock('@/store/useBabyStore',()=>({useActiveBaby:()=>({id:'qa'})}));
 jest.mock('@/store/useFoodStore',()=>({useFoodStore:()=>({foods:mockFoods,meals:[],refresh:mockRefresh})}));
 jest.mock('@/store/useFeedbackStore',()=>({useFeedbackStore:{getState:()=>({show:jest.fn()})}}));
@@ -36,3 +37,22 @@ it('opens Tasted foods without saving or discarding the draft meal',()=>{
  const screen=render(<MealEntry/>);fireEvent.press(screen.getByTestId('meal-view-tasted'));
  expect(mockPush).toHaveBeenCalledWith({pathname:'/foods',params:{tab:'tasted'}});expect(mockSave).not.toHaveBeenCalled();expect(mockReplace).not.toHaveBeenCalled();
 });
+
+ it('uses the save time for a new meal after the draft stays open for hours',()=>{
+ jest.useFakeTimers();jest.setSystemTime(new Date('2026-12-03T08:00:00Z'));
+ const screen=render(<MealEntry/>);
+ try{fireEvent.changeText(screen.getByTestId('meal-search'),'car');fireEvent.press(screen.getByTestId('meal-food-carrot'));
+ act(()=>jest.advanceTimersByTime(3*3600000));
+ fireEvent.press(screen.getByTestId('meal-save'));
+ expect(mockSave).toHaveBeenCalledWith('qa',expect.objectContaining({occurredAt:new Date('2026-12-03T11:00:00Z')}));
+ }finally{screen.unmount();jest.useRealTimers();}
+ });
+ it('preserves an explicitly chosen past meal time even after waiting',()=>{
+ jest.useFakeTimers();jest.setSystemTime(new Date('2026-12-03T08:00:00Z'));
+ const screen=render(<MealEntry/>);
+ try{fireEvent.changeText(screen.getByTestId('meal-search'),'car');fireEvent.press(screen.getByTestId('meal-food-carrot'));
+ fireEvent.changeText(screen.getByTestId('meal-time'),'2026-12-02 12:30');
+ act(()=>jest.advanceTimersByTime(3*3600000));fireEvent.press(screen.getByTestId('meal-save'));
+ expect(mockSave).toHaveBeenCalledWith('qa',expect.objectContaining({occurredAt:new Date('2026-12-02T12:30:00Z')}));
+ }finally{screen.unmount();jest.useRealTimers();}
+ });

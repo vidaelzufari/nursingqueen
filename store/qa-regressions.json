@@ -305,6 +305,74 @@
           "file": "__tests__/qa/webCompatibility.test.ts"
         }
       ]
+    },
+    {
+      "id": "NQ-033",
+      "report": "New solid-food meals kept an old draft timestamp after hours in background",
+      "tests": [
+        {
+          "file": "__tests__/qa/mealEntryFlow.test.tsx",
+          "contains": "hours"
+        },
+        {
+          "file": "__tests__/qa/mealEntryFlow.test.tsx",
+          "contains": "explicitly chosen"
+        },
+        {
+          "file": "__tests__/qa/refreshLocalData.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-034",
+      "report": "Monthly birthday notifications and once-per-month accessible celebration",
+      "tests": [
+        {
+          "file": "__tests__/qa/monthlyBirthday.test.ts"
+        },
+        {
+          "file": "__tests__/qa/monthlyBirthdayFlow.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-035",
+      "report": "Timer tap write errors must leave Home/editor open for retry (native crash still requires device diagnosis)",
+      "tests": [
+        {
+          "file": "__tests__/navigation/homeActions.test.tsx",
+          "contains": "failed nursing write"
+        },
+        {
+          "file": "__tests__/navigation/sleepEdit.test.tsx",
+          "contains": "stopping fails"
+        }
+      ]
+    },
+    {
+      "id": "NQ-036",
+      "report": "Opening Nursing/Sleep with damaged stored dates threw RangeError; keep records repairable and block invalid timestamps at the native bridge",
+      "tests": [
+        {
+          "file": "__tests__/navigation/sleepEdit.test.tsx",
+          "contains": "damaged stored"
+        },
+        {
+          "file": "__tests__/navigation/editEntry.test.tsx",
+          "contains": "damaged stored"
+        },
+        {
+          "file": "__tests__/qa/storedDate.test.ts"
+        },
+        {
+          "file": "__tests__/qa/liveActivityTransitions.test.tsx",
+          "contains": "damaged or future"
+        },
+        {
+          "file": "__tests__/qa/acceptance.test.ts",
+          "contains": "unreadable or future"
+        }
+      ]
     }
   ],
   "deviceChecks": [
@@ -347,6 +415,10 @@
     {
       "id": "DEVICE-10",
       "report": "Store review declarations, privacy/support/terms links, screenshot legibility, English launch copy and no unsupported paid/AI feature claims."
+    },
+    {
+      "id": "DEVICE-11",
+      "report": "Latest iPhone TestFlight crashes when starting/opening Sleep or Nursing: obtain crash diagnostics; verify with Live Activities on/off, concurrent sessions, app background/foreground and Watch connected/disconnected. Reported Dec 3; unresolved pending device evidence."
     }
   ]
 }

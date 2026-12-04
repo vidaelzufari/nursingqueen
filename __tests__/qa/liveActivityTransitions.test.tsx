@@ -80,3 +80,20 @@ it('recreates a saved activity removed by iOS on the first synchronization, keep
     if (state) Object.defineProperty(AppState, 'currentState', state);
   }
 });
+
+it('never forwards damaged or future timer dates to the native Live Activity module',async()=>{
+ const version=Object.getOwnPropertyDescriptor(Platform,'Version');
+ const state=Object.getOwnPropertyDescriptor(AppState,'currentState');
+ Object.defineProperty(Platform,'Version',{configurable:true,value:'26.5'});
+ Object.defineProperty(AppState,'currentState',{configurable:true,value:'active'});
+ mockNursing=[{id:'damaged',startedAt:'not-a-date',endedAt:null}];
+ mockSleep=[{id:'future',startedAt:'2099-01-01T00:00:00Z',endedAt:null,period:'nap'}];
+ mockData.clear();mockStart.mockReset();mockUpdate.mockReset();mockStop.mockReset();
+ const screen=render(<TimerIntegrations/>);
+ try{
+  await waitFor(()=>expect(mockData.get('nq-live-session-ids')).toBe('{}'));
+  expect(mockStart).not.toHaveBeenCalled();expect(mockUpdate).not.toHaveBeenCalled();
+ }finally{
+  screen.unmount();if(version)Object.defineProperty(Platform,'Version',version);if(state)Object.defineProperty(AppState,'currentState',state);
+ }
+});

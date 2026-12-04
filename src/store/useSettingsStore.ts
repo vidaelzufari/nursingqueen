@@ -11,6 +11,8 @@ export type SupportedLanguage = "en" | "fr" | "ar";
 interface SettingsState {
   homeActivities: HomeActivity[];
   setHomeActivities: (activities: HomeActivity[]) => void;
+  monthlyBirthdays: boolean;
+  setMonthlyBirthdays: (enabled: boolean) => void;
   timerReminders: boolean;
   liveActivities: boolean;
   setTimerReminders: (enabled: boolean) => void;
@@ -42,6 +44,8 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       homeActivities: [...HOME_ACTIVITIES],
       setHomeActivities: activities => set({ homeActivities: normalizeHomeActivities(activities) }),
+      monthlyBirthdays: true,
+      setMonthlyBirthdays: monthlyBirthdays => set({ monthlyBirthdays }),
       timerReminders: false,
       liveActivities: false,
       setTimerReminders: timerReminders => set({ timerReminders }),

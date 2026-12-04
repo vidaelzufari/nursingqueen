@@ -388,7 +388,9 @@
     "finishAndSave": "Terminer et enregistrer",
     "keepRunning": "Laisser la session en cours",
     "start": "Heure de début",
-    "end": "Heure de fin"
+    "end": "Heure de fin",
+    "invalidSavedTime": "Heure à vérifier",
+    "repairSavedTime": "L’heure enregistrée est illisible. Choisissez l’heure de début réelle pour corriger cette session."
   },
   "nursingAmount": {
     "label": "Quantité de lait · facultative",
@@ -752,5 +754,12 @@
     "observations_one": "{{count}} observation enregistrée",
     "observations_other": "{{count}} observations enregistrées",
     "review": "{{count}} saisies invalides ou qui se chevauchent exclues. Vérifiez l’historique."
+  },
+  "birthday": {
+    "title_one": "{{name}} a {{count}} mois !",
+    "title_other": "{{name}} a {{count}} mois !",
+    "body": "Un mois de plus de petites découvertes ensemble.",
+    "reminders": "Notifications des anniversaires mensuels",
+    "hint": "À 9 h le jour de chaque anniversaire mensuel, si les notifications sont autorisées."
   }
 }

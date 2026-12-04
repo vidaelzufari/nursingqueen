@@ -13,8 +13,15 @@
     }
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "modules/**/*.ts",
+    "__tests__/**/*.ts",
+    "__tests__/**/*.tsx",
+    "app.config.ts",
+    "jest.setup.ts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],

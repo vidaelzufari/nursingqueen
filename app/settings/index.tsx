@@ -60,19 +60,21 @@ export default function SettingsScreen() {
   const restore = useEntitlementStore((s) => s.restore);
 
   const timers = useSettingsStore(s => s.timerReminders);
+  const birthdays = useSettingsStore(s => s.monthlyBirthdays);
+  const setBirthdays = useSettingsStore(s => s.setMonthlyBirthdays);
   const live = useSettingsStore(s => s.liveActivities);
   const setTimers = useSettingsStore(s => s.setTimerReminders);
   const setLive = useSettingsStore(s => s.setLiveActivities);
   const [requesting, setRequesting] = React.useState(false);
-  const enableReminders = async (enabled: boolean) => {
-    if (!enabled) { setTimers(false); return; }
+  const enableReminders = async (enabled: boolean, birthday = false) => {
+    if (!enabled) { if (birthday) setBirthdays(false); else setTimers(false); return; }
     setRequesting(true);
     try {
     // eslint-disable-next-line @typescript-eslint/no-var-requires -- Load native modules lazily so older binaries can still log.
       const n = require("expo-notifications") as typeof import("expo-notifications");
       if (Platform.OS === "android") await n.setNotificationChannelAsync("default", { name: t("timers.title"), importance: n.AndroidImportance.DEFAULT });
       const permission = await n.requestPermissionsAsync();
-      setTimers(permission.granted);
+      if (birthday) setBirthdays(permission.granted); else setTimers(permission.granted);
       if (!permission.granted) useFeedbackStore.getState().show(t("timers.permission"));
     } catch { useFeedbackStore.getState().show(t("timers.unavailable")); }
     finally { setRequesting(false); }
@@ -105,6 +107,11 @@ export default function SettingsScreen() {
             <Text style={[theme.type.bodyStrong, { color: theme.colors.textPrimary, flex: 1 }]}>{t("timers.reminders")}</Text>
             <Switch accessibilityLabel={t("timers.reminders")} value={timers} disabled={Platform.OS === "web" || requesting} onValueChange={v => void enableReminders(v)} trackColor={{ true: theme.colors.accent }} />
           </View>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52 }}>
+            <Text style={[theme.type.bodyStrong, { color: theme.colors.textPrimary, flex: 1 }]}>{t("birthday.reminders")}</Text>
+            <Switch accessibilityLabel={t("birthday.reminders")} value={birthdays} disabled={Platform.OS === "web" || requesting} onValueChange={v => void enableReminders(v, true)} trackColor={{ true: theme.colors.accent }} />
+          </View>
+          <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t("birthday.hint")}</Text>
           {Platform.OS === "ios" && parseFloat(String(Platform.Version)) >= 16.2 ? <>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52 }}>
               <Text style={[theme.type.bodyStrong, { color: theme.colors.textPrimary, flex: 1 }]}>{t("timers.live")}</Text>
