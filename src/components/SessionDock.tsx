@@ -1,3 +1,4 @@
+import { useFeedbackStore } from "@/store/useFeedbackStore";
 import { sleepPeriod } from "@/domain/sleep";
 import React, { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -27,7 +28,7 @@ export function SessionDock() {
     {([{ session: nursing, kind: "nursing" }, { session: sleep, kind: "sleep" }] as const).map(({ session, kind }) => {
       if (!session) return null;
       const seconds = Math.max(0, Math.floor((now - new Date(session.startedAt).getTime()) / 1000));
-      const clock = [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
+      const clock = !Number.isFinite(seconds) ? "—" : [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
       const isNap = kind === "sleep" && sleep && sleepPeriod(sleep) === "nap";
       const color = kind === "sleep" ? isNap ? theme.colors.nap : theme.colors.sleep : theme.colors.nursing;
       return <View key={kind} style={{ flexDirection: "row", alignItems: "center", borderRadius: theme.radii.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: color + "45", padding: 8, ...theme.shadows.card }}>
@@ -35,7 +36,7 @@ export function SessionDock() {
           <IconBadge name={kind === "sleep" ? isNap ? "nap" : "moon" : "heart"} color={color} />
           <View style={{ flexShrink: 1 }}><Text style={[theme.type.micro, { color }]}>{kind === "sleep" ? `${t(isNap ? "sleep.nap" : "sleep.night")} · ${t("forecast.active")}` : t("modern.nursingNow")}</Text><Text style={[theme.type.subtitle, { color: theme.colors.textPrimary, fontVariant: ["tabular-nums"] }]}>{clock}</Text><Text style={[theme.type.micro, { color: theme.colors.textSecondary }]}>{seconds >= (kind === "sleep" ? 7200 : 1800) ? t(`timers.check_${kind}`) : t("timers.edit")}</Text></View>
         </Pressable>
-        <Pressable testID={`session-stop-${kind}`} accessibilityRole="button" accessibilityLabel={t(kind === "sleep" ? "sleep.stop" : "modern.stopNursing")} onPress={() => { if (kind === "sleep") stopSleep(session.id); else stopNursing(); }} style={{ width: 52, height: 52, borderRadius: theme.radii.md, alignItems: "center", justifyContent: "center", backgroundColor: color }}><Icon name="stop" color={theme.colors.accentContrast} size={20} /></Pressable>
+        <Pressable testID={`session-stop-${kind}`} accessibilityRole="button" accessibilityLabel={t(kind === "sleep" ? "sleep.stop" : "modern.stopNursing")} onPress={() => { try { if (kind === "sleep") stopSleep(session.id); else stopNursing(); } catch { useFeedbackStore.getState().show(t("entryQA.saveError")); } }} style={{ width: 52, height: 52, borderRadius: theme.radii.md, alignItems: "center", justifyContent: "center", backgroundColor: color }}><Icon name="stop" color={theme.colors.accentContrast} size={20} /></Pressable>
       </View>;
     })}
   </View>;

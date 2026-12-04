@@ -83,7 +83,7 @@ export const nursingRepository = {
     if (!row) return null;
     if (row.ended_at) return fromRow(row);
     const started = new Date(row.started_at).getTime();
-    if (!Number.isFinite(endedAt.getTime()) || endedAt.getTime() < started || endedAt.getTime() > Date.now()) throw new Error("Invalid nursing time range");
+    if (!Number.isFinite(started) || !Number.isFinite(endedAt.getTime()) || endedAt.getTime() < started || endedAt.getTime() > Date.now()) throw new Error("Invalid nursing time range");
     const durationSeconds = Math.max(0, Math.round((endedAt.getTime() - started) / 1000));
     const updatedAt = new Date().toISOString();
     db.runSync(

@@ -32,3 +32,21 @@ it("stops only when the dedicated stop button is pressed",()=>{
  const screen=render(<SleepScreen/>);fireEvent.press(screen.getByTestId("sleep-edit-stop"));
  expect(mockStop).toHaveBeenCalledWith("s");expect(mockUpdate).not.toHaveBeenCalled();
 });
+
+it('keeps the sleep editor open when stopping fails so the parent can retry',()=>{
+ mockRouter.back.mockClear();mockStop.mockImplementationOnce(()=>{throw new Error('database is locked');});
+ const screen=render(<SleepScreen/>);
+ expect(()=>fireEvent.press(screen.getByTestId('sleep-edit-stop'))).not.toThrow();
+ expect(mockRouter.back).not.toHaveBeenCalled();screen.unmount();
+});
+
+it('opens a sleep with a damaged stored start date without crashing or silently replacing its time',()=>{
+ const original=mockState.sessions;
+ mockState.sessions=[{...original[0]!,startedAt:'not-a-date'}];
+ try{
+  const screen=render(<SleepScreen/>);
+  expect(screen.getByTestId('sleep.from').props.value).toBe('');
+  fireEvent.press(screen.getByTestId('sleep-edit-save'));
+  expect(mockUpdate).not.toHaveBeenCalled();expect(mockSave).not.toHaveBeenCalled();screen.unmount();
+ }finally{mockState.sessions=original;}
+});

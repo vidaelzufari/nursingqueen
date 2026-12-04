@@ -1,3 +1,5 @@
+import { MonthlyBirthday } from "@/components/MonthlyBirthday";
+import { RefreshLocalData } from "@/components/RefreshLocalData";
 import { useMomentStore } from "@/store/useMomentStore";
 import { useFoodStore } from "@/store/useFoodStore";
 import { useMinimumLaunchTime } from "@/hooks/useMinimumLaunchTime";
@@ -106,6 +108,7 @@ export default function RootLayout() {
           <ThemeProvider>
             <Bootstrap>
               <ThemedStatusBar />
+              <RefreshLocalData />
               <TimerIntegrations />
               <AppleSurfaces />
               <Stack screenOptions={{ headerShown: false }}>
@@ -122,6 +125,7 @@ export default function RootLayout() {
                 <Stack.Screen name="paywall" options={{ presentation: "modal", headerShown: false }} />
               </Stack>
               <SaveFeedback />
+              <MonthlyBirthday />
             </Bootstrap>
           </ThemeProvider>
         </I18nextProvider>

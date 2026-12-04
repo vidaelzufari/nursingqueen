@@ -16,8 +16,13 @@ export const sleepRepository = {
     getDatabase().runSync("UPDATE sleep_sessions SET period = ?, updated_at = ? WHERE id = ?;", [period, new Date().toISOString(), id]);
   },
   stop(id: string): void {
-    const now = new Date().toISOString();
-    getDatabase().runSync("UPDATE sleep_sessions SET ended_at = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL;", [now, now, id]);
+    const db = getDatabase();
+    const row = db.getFirstSync<Row>("SELECT * FROM sleep_sessions WHERE id = ?;", [id]);
+    if (!row || row.ended_at) return;
+    const now = new Date();
+    const started = new Date(row.started_at);
+    if (!Number.isFinite(started.getTime()) || started > now) throw new Error("Invalid sleep range");
+    db.runSync("UPDATE sleep_sessions SET ended_at = ?, updated_at = ? WHERE id = ? AND ended_at IS NULL;", [now.toISOString(), now.toISOString(), id]);
   },
   adjustStart(id: string, offsetSeconds: number): void {
     if (!Number.isFinite(offsetSeconds)) throw new Error("Invalid sleep adjustment");

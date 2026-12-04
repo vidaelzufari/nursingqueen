@@ -1,0 +1,21 @@
+import React from 'react';
+import { AppState, AppStateStatus } from 'react-native';
+import { render } from '@testing-library/react-native';
+import { RefreshLocalData } from '@/components/RefreshLocalData';
+const mockRefresh=jest.fn(),mockBabies=jest.fn();
+let mockBaby:{id:string}|null={id:'baby'};
+jest.mock('@/store/useBabyStore',()=>({useBabyStore:{getState:()=>({refresh:mockBabies,activeBaby:()=>mockBaby})}}));
+jest.mock('@/store/useFoodStore',()=>({useFoodStore:{getState:()=>({refresh:(id:string)=>mockRefresh('food',id)})}}));
+jest.mock('@/store/useLogStore',()=>({useLogStore:{getState:()=>({refresh:(id:string)=>mockRefresh('log',id)})}}));
+jest.mock('@/store/useSleepStore',()=>({useSleepStore:{getState:()=>({refresh:(id:string)=>mockRefresh('sleep',id)})}}));
+jest.mock('@/store/useMomentStore',()=>({useMomentStore:{getState:()=>({refresh:(id:string)=>mockRefresh('moment',id)})}}));
+jest.mock('@/store/useStashStore',()=>({useStashStore:{getState:()=>({refresh:(id:string)=>mockRefresh('stash',id)})}}));
+it('reloads the latest local food data and all journal stores after returning from background',()=>{
+ let callback:(value:AppStateStatus)=>void=()=>{};const remove=jest.fn();
+ const spy=jest.spyOn(AppState,'addEventListener').mockImplementation((_,listener)=>{callback=listener;return {remove};});
+ const screen=render(<RefreshLocalData/>);
+ callback('background');expect(mockRefresh).not.toHaveBeenCalled();callback('active');
+ expect(mockBabies).toHaveBeenCalledTimes(1);expect(mockRefresh).toHaveBeenCalledWith('food','baby');expect(mockRefresh).toHaveBeenCalledTimes(5);
+ mockRefresh.mockClear();mockBaby=null;callback('active');expect(mockRefresh).not.toHaveBeenCalled();
+ screen.unmount();expect(remove).toHaveBeenCalled();spy.mockRestore();
+});

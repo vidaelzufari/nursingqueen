@@ -98,15 +98,19 @@ export default function HomeScreen() {
     return baby;
   };
   const handleStart = () => {
+    try {
     if (!prepareLogging()) { router.push({ pathname: "/profile/edit", params: { intent: "nurse" } }); return; }
     startNursing();
+    } catch { useFeedbackStore.getState().show(t("entryQA.saveError")); }
   };
   const handleStop = () => {
+    try {
     if (openNursingSession) {
       stopNursing();
     } else {
       router.push("/modals/nursing-duration");
     }
+    } catch { useFeedbackStore.getState().show(t("entryQA.saveError")); }
   };
   const handlePump = () => {
     if (!prepareLogging()) { router.push({ pathname: "/profile/edit", params: { intent: "pump" } }); return; }
@@ -115,9 +119,11 @@ export default function HomeScreen() {
     try { const event = logPump(); router.push({ pathname: "/modals/pump-details", params: { id: event.id } }); } catch { pumpOpening.current = false; useFeedbackStore.getState().show(t("entryQA.saveError")); }
   };
   const handleSleep = () => {
+    try {
     if (!prepareLogging()) { router.push({ pathname: "/profile/edit", params: { intent: "sleep" } }); return; }
     if (openSleepSession) stopSleep(openSleepSession.id);
     else startSleep();
+    } catch { useFeedbackStore.getState().show(t("entryQA.saveError")); }
   };
   const handleBottle = () => { if (prepareLogging()) router.push("/modals/bottle-entry"); else router.push({ pathname: "/profile/edit", params: { intent: "bottle" } }); };
 
@@ -217,6 +223,7 @@ function Metric({ icon, label, value, color, onPress }: { icon: IconName; label:
 }
 
 function elapsedClock(startedAt: string, now: Date): string {
+  if (!Number.isFinite(Date.parse(startedAt))) return "—";
   const seconds = Math.floor(Math.max(0, now.getTime() - new Date(startedAt).getTime()) / 1000);
   return [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
 }

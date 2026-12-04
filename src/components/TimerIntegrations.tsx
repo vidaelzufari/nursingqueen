@@ -27,7 +27,7 @@ export function TimerIntegrations() {
       n.setNotificationHandler({ handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
       const open = (response: import("expo-notifications").NotificationResponse | null) => {
         const route = response?.notification.request.content.data?.route;
-        if (typeof route === "string" && (route === "/sleep" || /^\/entry\/nursing\/[a-zA-Z0-9-]+$/.test(route))) {
+        if (typeof route === "string" && (route === "/profile" || route === "/sleep" || /^\/entry\/nursing\/[a-zA-Z0-9-]+$/.test(route))) {
           router.push(route as never);
           void n.clearLastNotificationResponseAsync();
         }
@@ -42,7 +42,7 @@ export function TimerIntegrations() {
     if (Platform.OS === "web") return;
     const sync = () => {
       queue = queue.catch(() => {}).then(async () => {
-        const active = [{ session: nursing, kind: "nursing", minutes: 30 }, { session: sleep, kind: "sleep", minutes: 120 }].filter(x => x.session);
+        const active = [{ session: nursing, kind: "nursing", minutes: 30 }, { session: sleep, kind: "sleep", minutes: 120 }].filter(x => x.session && Number.isFinite(Date.parse(x.session.startedAt)) && Date.parse(x.session.startedAt) <= Date.now());
         try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires -- Load native modules lazily so older binaries can still log.
         const notifications = require("expo-notifications") as typeof import("expo-notifications");

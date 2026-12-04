@@ -179,3 +179,10 @@ it('opens the tasted food notebook directly from Home',()=>{
  const screen=render(<HomeScreen/>);fireEvent.press(screen.getByTestId('home-view-tasted'));
  expect(mockPush).toHaveBeenCalledWith({pathname:'/foods',params:{tab:'tasted'}});
 });
+
+it('keeps Home open and reports a failed nursing write instead of throwing from the tap',()=>{
+ mockStartNursing.mockImplementationOnce(()=>{throw new Error('database is locked');});
+ const screen=render(<HomeScreen/>);
+ expect(()=>fireEvent.press(screen.getByTestId('home-button-start-nursing'))).not.toThrow();
+ expect(mockPush).not.toHaveBeenCalled();screen.unmount();
+});

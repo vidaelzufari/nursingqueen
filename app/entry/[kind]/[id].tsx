@@ -1,3 +1,4 @@
+import { formatStoredDate } from "@/services/storedDate";
 import { SelectField } from "@/components/SelectField";
 import { Field } from "@/components/Field";
 import { Screen } from "@/components/Screen";
@@ -52,14 +53,14 @@ export default function EditEntryScreen() {
   const [side, setSide] = useState<NursingSide>(nursing?.side ?? "unknown");
 
   const initialTime = nursing?.startedAt ?? pump?.startedAt ?? bottle?.occurredAt;
-  const [from, setFrom] = useState(() => format(initialTime ? new Date(initialTime) : new Date(), "yyyy-MM-dd HH:mm"));
-  const [to, setTo] = useState(() => format(nursing?.endedAt ? new Date(nursing.endedAt) : new Date(), "yyyy-MM-dd HH:mm"));
+  const [from, setFrom] = useState(() => initialTime != null ? formatStoredDate(initialTime, "yyyy-MM-dd HH:mm") : format(new Date(), "yyyy-MM-dd HH:mm"));
+  const [to, setTo] = useState(() => nursing?.endedAt ? formatStoredDate(nursing.endedAt, "yyyy-MM-dd HH:mm") : format(new Date(), "yyyy-MM-dd HH:mm"));
   const [finish, setFinish] = useState(true);
   const [endEdited, setEndEdited] = useState(false);
   const [error, setError] = useState(false);
   const started = parse(from, "yyyy-MM-dd HH:mm", new Date());
   const ended = parse(to, "yyyy-MM-dd HH:mm", new Date());
-  const actualStart = initialTime && from === format(new Date(initialTime), "yyyy-MM-dd HH:mm") ? new Date(initialTime) : started;
+  const actualStart = initialTime != null && from === formatStoredDate(initialTime, "yyyy-MM-dd HH:mm") ? new Date(initialTime) : started;
   // An untouched end time means “finish now”, including seconds spent in the editor.
   const resolveEnd = (now: Date) => nursing && !nursing.endedAt && !endEdited
     ? now
@@ -145,6 +146,7 @@ export default function EditEntryScreen() {
         ) : null}
 
         {pump ? <Button label={t("entryQA.editSides")} variant="ghost" onPress={()=>router.push({pathname:"/modals/pump-details",params:{id:pump.id}})} /> : null}
+        {initialTime != null && !Number.isFinite(Date.parse(initialTime)) ? <Text accessibilityRole="alert" style={{ color: theme.colors.danger }}>{t("timers.repairSavedTime")}</Text> : null}
         <DateTimeField label={t("timers.start")} value={from} onChange={setFrom} />
         {nursing && !nursing.endedAt ? <Button label={t(finish ? "timers.keepRunning" : "timers.alreadyEnded")} variant="soft" onPress={() => setFinish(!finish)} /> : null}
         {nursing && finish ? <DateTimeField label={t("timers.end")} value={to} onChange={(value) => { setTo(value); setEndEdited(true); }} /> : null}

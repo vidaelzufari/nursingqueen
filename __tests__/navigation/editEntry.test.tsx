@@ -139,3 +139,15 @@ it("refreshes the total after returning from the nested left/right editor", () =
   expect(mockUpdatePump).toHaveBeenCalledWith("p",{startedAt:"2026-10-20T10:00:25.000Z"});
  } finally {pump.totalMl=old;}
 });
+
+it('opens a nursing entry with a damaged stored start date without crashing or saving a fabricated time',()=>{
+ mockParams={kind:'nursing',id:'n'};
+ const original=mockState.nursingSessions[0]!.startedAt;
+ mockState.nursingSessions[0]!.startedAt='not-a-date';
+ try{
+  const screen=render(<EditEntry/>);
+  expect(screen.getByTestId('timers.start').props.value).toBe('');
+  fireEvent.press(screen.getByTestId('entry-edit-save'));
+  expect(mockUpdateNursing).not.toHaveBeenCalled();screen.unmount();
+ }finally{mockState.nursingSessions[0]!.startedAt=original;}
+});

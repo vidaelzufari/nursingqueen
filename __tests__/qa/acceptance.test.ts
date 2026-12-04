@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => db.close());
 
-it.each([1, 2, 3, 4])("preserves an installed version %i profile and weight through all later migrations", version => {
+it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])("preserves an installed version %i profile and weight through all later migrations", version => {
   const old = new SQL.Database();
   for (const m of migrations.filter(m => m.version <= version)) for (const s of m.statements) old.run(s);
   old.run("INSERT INTO babies VALUES ('qa-baby','Test','file:///local.jpg','2026-06-01',0,'2026-06-01')");
@@ -97,4 +97,24 @@ it('upgrades legacy duplicate timers without deleting or inventing end times', (
   old.run("UPDATE nursing_sessions SET ended_at='2026-01-02' WHERE id='a'");
   expect(old.exec('PRAGMA integrity_check')[0].values[0][0]).toBe('ok');
   old.close();
+});
+
+it.each(['not-a-date','2099-01-01T08:00:00Z'])('refuses to finish nursing with an unreadable or future stored start %s',startedAt=>{
+ const session=nursingRepository.startSession('qa');
+ db.run('UPDATE nursing_sessions SET started_at=? WHERE id=?',[startedAt,session.id]);
+ expect(()=>nursingRepository.stopSession(session.id)).toThrow('Invalid nursing time range');
+ expect(nursingRepository.getOpenSession('qa')?.endedAt).toBeNull();
+});
+it.each(['not-a-date','2099-01-01T08:00:00Z'])('refuses to finish sleep with an unreadable or future stored start %s',startedAt=>{
+ sleepRepository.start('qa','nap');const session=sleepRepository.list('qa')[0]!;
+ db.run('UPDATE sleep_sessions SET started_at=? WHERE id=?',[startedAt,session.id]);
+ expect(()=>sleepRepository.stop(session.id)).toThrow('Invalid sleep range');
+ expect(sleepRepository.list('qa')[0]?.endedAt).toBeNull();
+});
+it('keeps the original sleep end time on repeated Stop and isolates concurrent nursing',()=>{
+ const nursing=nursingRepository.startSession('qa');sleepRepository.start('qa','night');
+ const sleep=sleepRepository.list('qa')[0]!;sleepRepository.stop(sleep.id);
+ const first=sleepRepository.list('qa')[0]!.endedAt;sleepRepository.stop(sleep.id);
+ expect(sleepRepository.list('qa')[0]?.endedAt).toBe(first);
+ expect(nursingRepository.getOpenSession('qa')?.id).toBe(nursing.id);
 });

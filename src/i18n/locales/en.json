@@ -388,7 +388,9 @@
     "finishAndSave": "Finish & save",
     "keepRunning": "Keep this session running",
     "start": "Start time",
-    "end": "End time"
+    "end": "End time",
+    "invalidSavedTime": "Time needs review",
+    "repairSavedTime": "The saved time could not be read. Choose the actual start time to repair this session."
   },
   "nursingAmount": {
     "label": "Milk amount · optional",
@@ -752,5 +754,12 @@
     "observations_one": "{{count}} recorded observation",
     "observations_other": "{{count}} recorded observations",
     "review": "{{count}} invalid or overlapping records excluded. Review your history."
+  },
+  "birthday": {
+    "title_one": "{{name}} is {{count}} month old!",
+    "title_other": "{{name}} is {{count}} months old!",
+    "body": "Another month of little discoveries together.",
+    "reminders": "Monthly birthday notifications",
+    "hint": "At 9 am on each monthly birthday, when notifications are allowed."
   }
 }
