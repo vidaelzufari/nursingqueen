@@ -1,5 +1,7 @@
 import Foundation
-import SQLite3
+#if NQ_EXPO_SQLITE_TEST
+import ExpoSQLite
+#endif
 // Compiled together with AppleSessionStore.swift; only uses the temporary fixture passed on the command line.
 @main struct Check {
  static func main() throws {
@@ -38,6 +40,19 @@ import SQLite3
   let afterFeed = try store.perform(["action":"stopNursing","commandID":UUID().uuidString,"sessionID":feedID],babyID:"qa-baby")
   check(afterFeed["nursing"] == nil && (afterFeed["sleep"] as? [String:Any])?["id"] as? String == secondNapID, "finishing a feed cannot end sleep")
   _ = try store.perform(["action":"stopSleep","commandID":UUID().uuidString,"sessionID":secondNapID],babyID:"qa-baby")
+  #if NQ_EXPO_SQLITE_TEST
+  // Simulate Expo's long-lived phone connection while Watch snapshots repeatedly
+  // open/close another connection. Both must use the exact same SQLite engine.
+  var phone: OpaquePointer?
+  precondition(exsqlite3_open(CommandLine.arguments[1], &phone) == SQLITE_OK)
+  defer { exsqlite3_close(phone) }
+  precondition(exsqlite3_exec(phone, "PRAGMA journal_mode=WAL", nil, nil, nil) == SQLITE_OK)
+  for _ in 0..<500 {
+    _ = try store.snapshot(babyID: "qa-baby")
+    precondition(exsqlite3_exec(phone, "BEGIN IMMEDIATE; UPDATE babies SET name=name WHERE id='qa-baby'; COMMIT;", nil, nil, nil) == SQLITE_OK)
+  }
+  check(true, "500 Watch snapshots coexist with phone WAL writes using Expo SQLite")
+  #endif
   print("\(count) native SQLite checks passed")
  }
 }
