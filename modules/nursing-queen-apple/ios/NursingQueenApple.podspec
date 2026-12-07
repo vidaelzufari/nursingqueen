@@ -10,8 +10,8 @@ Pod::Spec.new do |s|
   s.source = { :path => '.' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
+  s.dependency 'ExpoSQLite'
   s.source_files = '**/*.{h,m,mm,swift}'
   s.frameworks = 'WatchConnectivity', 'WidgetKit'
-  s.libraries = 'sqlite3'
   s.swift_version = '5.0'
 end

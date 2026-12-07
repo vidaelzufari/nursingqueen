@@ -1,5 +1,35 @@
 import Foundation
+// The phone journal belongs to ExpoSQLite. Opening it through Apple's separate
+// SQLite library bypasses Expo's process-local WAL/locking bookkeeping.
+// iOS must fail to compile rather than silently fall back to a second engine.
+#if os(iOS) || NQ_EXPO_SQLITE_TEST
+import ExpoSQLite
+private let nqPrepare = exsqlite3_prepare_v2
+private let nqFinalize = exsqlite3_finalize
+private let nqBindText = exsqlite3_bind_text
+private let nqStep = exsqlite3_step
+private let nqColumnCount = exsqlite3_column_count
+private let nqColumnType = exsqlite3_column_type
+private let nqColumnText = exsqlite3_column_text
+private let nqColumnName = exsqlite3_column_name
+private let nqOpen = exsqlite3_open_v2
+private let nqBusyTimeout = exsqlite3_busy_timeout
+private let nqClose = exsqlite3_close
+#else
+// Standalone macOS fixture checks only; never compiled into the iPhone app.
 import SQLite3
+private let nqPrepare = sqlite3_prepare_v2
+private let nqFinalize = sqlite3_finalize
+private let nqBindText = sqlite3_bind_text
+private let nqStep = sqlite3_step
+private let nqColumnCount = sqlite3_column_count
+private let nqColumnType = sqlite3_column_type
+private let nqColumnText = sqlite3_column_text
+private let nqColumnName = sqlite3_column_name
+private let nqOpen = sqlite3_open_v2
+private let nqBusyTimeout = sqlite3_busy_timeout
+private let nqClose = sqlite3_close
+#endif
 
 /// Uses the phone's existing database. Commands are atomic and safe to retry.
 final class AppleSessionStore {
@@ -9,18 +39,20 @@ final class AppleSessionStore {
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   private func query(_ sql: String, _ args: [String] = []) throws -> [[String: Any]] {
     var statement: OpaquePointer?
-    guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw failure() }
-    defer { sqlite3_finalize(statement) }
-    for (i, value) in args.enumerated() { sqlite3_bind_text(statement, Int32(i + 1), value, -1, transient) }
+    guard nqPrepare(db, sql, -1, &statement, nil) == SQLITE_OK else { throw failure() }
+    defer { _ = nqFinalize(statement) }
+    for (i, value) in args.enumerated() {
+      guard nqBindText(statement, Int32(i + 1), value, -1, transient) == SQLITE_OK else { throw failure() }
+    }
     var rows: [[String: Any]] = []
     while true {
-      let status = sqlite3_step(statement)
+      let status = nqStep(statement)
       if status == SQLITE_DONE { return rows }
       guard status == SQLITE_ROW else { throw failure() }
       var row: [String: Any] = [:]
-      for index in 0..<sqlite3_column_count(statement) {
-        if sqlite3_column_type(statement, index) != SQLITE_NULL, let text = sqlite3_column_text(statement, index) {
-          row[String(cString: sqlite3_column_name(statement, index))] = String(cString: text)
+      for index in 0..<nqColumnCount(statement) {
+        if nqColumnType(statement, index) != SQLITE_NULL, let text = nqColumnText(statement, index), let name = nqColumnName(statement, index) {
+          row[String(cString: name)] = String(cString: text)
         }
       }
       rows.append(row)
@@ -28,10 +60,10 @@ final class AppleSessionStore {
   }
   private func failure() -> NSError { NSError(domain: "NursingQueen", code: 1, userInfo: [NSLocalizedDescriptionKey: "Open Nursing Queen on your iPhone, then try again."]) }
   private func open() throws {
-    guard FileManager.default.fileExists(atPath: path), sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else { throw failure() }
-    sqlite3_busy_timeout(db, 5000)
+    guard FileManager.default.fileExists(atPath: path), nqOpen(path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK else { throw failure() }
+    _ = nqBusyTimeout(db, 5000)
   }
-  private func close() { sqlite3_close(db); db = nil }
+  private func close() { _ = nqClose(db); db = nil }
   func snapshot(babyID: String) throws -> [String: Any] {
     try open(); defer { close() }
     return try readSnapshot(babyID: babyID)
