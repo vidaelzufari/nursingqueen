@@ -87,8 +87,8 @@ export default function SleepScreen() {
         {active ? <>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t("sleep.startedAt", { time: formatStoredDate(active.startedAt, "PPp", locale) || t("timers.invalidSavedTime") })}</Text>
           <View style={{ flexDirection: "row", gap: 16 }}>
-            <Button label={`−${t("common.minutesShort", { count: 1 })}`} tone="neutral" variant="outline" onPress={() => shiftStart(-60)} style={{ width: 92, paddingHorizontal: 0 }} />
-            <Button label={`+${t("common.minutesShort", { count: 1 })}`} tone="neutral" variant="outline" disabled={new Date(active.startedAt).getTime() + 60000 >= now.getTime()} onPress={() => shiftStart(60)} style={{ width: 92, paddingHorizontal: 0 }} />
+            <Button testID="sleep-duration-minus" label={`−${t("common.minutesShort", { count: 1 })}`} tone="neutral" variant="outline" disabled={!Number.isFinite(elapsed) || elapsed < 60} onPress={() => shiftStart(60)} style={{ width: 92, paddingHorizontal: 0 }} />
+            <Button testID="sleep-duration-plus" label={`+${t("common.minutesShort", { count: 1 })}`} tone="neutral" variant="outline" disabled={!Number.isFinite(elapsed)} onPress={() => shiftStart(-60)} style={{ width: 92, paddingHorizontal: 0 }} />
           </View>
           {error ? <Text accessibilityRole="alert" style={{ color: theme.colors.danger }}>{t("sleep.invalid")}</Text> : null}
         </> : null}

@@ -31,7 +31,7 @@ export const sleepRepository = {
     if (!row) return;
     const proposed = new Date(new Date(row.started_at).getTime() + offsetSeconds * 1000);
     const end = row.ended_at ? new Date(row.ended_at) : new Date();
-    if (proposed >= end) throw new Error("Invalid sleep range");
+    if (!Number.isFinite(proposed.getTime()) || proposed > end) throw new Error("Invalid sleep range");
     const overlap = db.getFirstSync<{ id: string }>("SELECT id FROM sleep_sessions WHERE baby_id = ? AND id != ? AND started_at < ? AND (ended_at IS NULL OR ended_at > ?) LIMIT 1;", [row.baby_id, id, end.toISOString(), proposed.toISOString()]);
     if (overlap) throw new Error("Overlapping sleep");
     db.runSync("UPDATE sleep_sessions SET started_at = ?, updated_at = ? WHERE id = ?;", [proposed.toISOString(), new Date().toISOString(), id]);

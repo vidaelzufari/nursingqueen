@@ -151,3 +151,11 @@ it('opens a nursing entry with a damaged stored start date without crashing or s
   expect(mockUpdateNursing).not.toHaveBeenCalled();screen.unmount();
  }finally{mockState.nursingSessions[0]!.startedAt=original;}
 });
+
+it.each([['2026-10-20 09:59',1260],['2026-10-20 10:01',1140]])('recalculates a feed duration from the revised start %s', (start,seconds)=>{
+ mockParams={kind:'nursing',id:'n'};const screen=render(<EditEntry/>);
+ fireEvent.changeText(screen.getByTestId('timers.start'),start as string);
+ fireEvent.changeText(screen.getByTestId('timers.end'),'2026-10-20 10:20');
+ fireEvent.press(screen.getByTestId('entry-edit-save'));
+ expect(mockUpdateNursing).toHaveBeenCalledWith('n',expect.objectContaining({durationSeconds:seconds}));screen.unmount();
+});

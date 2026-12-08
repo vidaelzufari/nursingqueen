@@ -118,3 +118,13 @@ it('keeps the original sleep end time on repeated Stop and isolates concurrent n
  expect(sleepRepository.list('qa')[0]?.endedAt).toBe(first);
  expect(nursingRepository.getOpenSession('qa')?.id).toBe(nursing.id);
 });
+
+it.each([60,-60])('adjusts a running sleep start by %i seconds and changes elapsed duration in the opposite direction', offset=>{
+ sleepRepository.start('qa','nap');const first=sleepRepository.list('qa')[0]!;
+ const original=Date.now()-600000;
+ db.run('UPDATE sleep_sessions SET started_at=? WHERE id=?',[new Date(original).toISOString(),first.id]);
+ sleepRepository.adjustStart(first.id,offset);
+ const updated=sleepRepository.list('qa')[0]!;
+ expect(Date.parse(updated.startedAt)).toBe(original+offset*1000);
+ expect(updated.endedAt).toBeNull();expect(updated.period).toBe('nap');
+});
