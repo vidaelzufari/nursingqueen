@@ -96,3 +96,12 @@ describe("computeStatusStrip", () => {
     expect(result.todayPumpMl).toBe(0);
   });
 });
+
+it('keeps Home amounts and counts free of duplicated, future and invalid records',()=>{
+ const now=new Date('2026-08-28T15:00Z');
+ const b=bottle({id:'ok',occurredAt:'2026-08-28T14:00Z',ml:100});
+ const p=pump({id:'okp',startedAt:'2026-08-28T14:00Z',totalMl:70});
+ const result=computeStatusStrip([], [p,p,pump({id:'badp',startedAt:'2026-08-28T14:00Z',totalMl:-30})], [b,b,bottle({id:'future',occurredAt:'2026-08-28T16:00Z',ml:900}),bottle({id:'invalid',occurredAt:'invalid',ml:900})],now);
+ expect(result.todayBottleCount).toBe(1);expect(result.todayBottleMl).toBe(100);expect(result.todayPumpMl).toBe(70);
+ expect(result.lastFeedAt?.toISOString()).toBe('2026-08-28T14:00:00.000Z');
+});

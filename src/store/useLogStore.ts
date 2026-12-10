@@ -1,3 +1,4 @@
+import { summarizeDay } from "@/domain/daySummary";
 import i18n from "@/i18n";
 import { useFeedbackStore } from "./useFeedbackStore";
 import { formatVolume } from "@/domain/units";
@@ -162,6 +163,7 @@ export interface StatusStripData {
   lastFeedAt: Date | null;
   lastNursingSide: NursingSide | null;
   todayNursingCount: number;
+  todayBottleCount: number;
   todayPumpMl: number;
   todayBottleMl: number;
 }
@@ -173,6 +175,10 @@ export function computeStatusStrip(
   bottleEvents: BottleEvent[],
   now: Date
 ): StatusStripData {
+  const unique = <T extends {id:string}>(rows:T[]) => [...new Map(rows.map(row=>[row.id,row])).values()];
+  const recorded = (at:string) => Number.isFinite(Date.parse(at)) && Date.parse(at)<=now.getTime();
+  nursingSessions=unique(nursingSessions).filter(s=>recorded(s.startedAt)&&(!s.endedAt||(recorded(s.endedAt)&&Date.parse(s.endedAt)>=Date.parse(s.startedAt)))).sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt));
+  bottleEvents=unique(bottleEvents).filter(b=>recorded(b.occurredAt)).sort((a,b)=>Date.parse(b.occurredAt)-Date.parse(a.occurredAt));
   const lastNursing = nursingSessions[0] ?? null;
   const lastBottle = bottleEvents[0] ?? null;
   const candidates: { at: Date; kind: "nursing" | "bottle" }[] = [];
@@ -181,18 +187,15 @@ export function computeStatusStrip(
   candidates.sort((a, b) => b.at.getTime() - a.at.getTime());
   const lastFeed = candidates[0] ?? null;
 
-  const todayNursingCount = nursingSessions.filter((s) => isSameDay(new Date(s.startedAt), now)).length;
-  const todayPumpMl = pumpEvents
-    .filter((p) => isSameDay(new Date(p.startedAt), now))
-    .reduce((sum, p) => sum + (p.totalMl ?? 0), 0);
-  const todayBottleMl = bottleEvents
-    .filter((b) => isSameDay(new Date(b.occurredAt), now))
-    .reduce((sum, b) => sum + (b.ml ?? 0), 0);
+  const totals=summarizeDay(now,now,nursingSessions,bottleEvents,pumpEvents,[],[]);
+  const todayNursingCount=nursingSessions.filter(s=>isSameDay(new Date(s.startedAt),now)).length;
+  const todayPumpMl=totals.pumpMl, todayBottleMl=totals.bottleMl;
 
   return {
     lastFeedAt: lastFeed?.at ?? null,
     lastNursingSide: lastNursing?.side ?? null,
     todayNursingCount,
+    todayBottleCount:bottleEvents.filter(s=>isSameDay(new Date(s.occurredAt),now)).length,
     todayPumpMl,
     todayBottleMl,
   };

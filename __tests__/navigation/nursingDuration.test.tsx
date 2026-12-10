@@ -1,0 +1,35 @@
+import React from 'react';
+import { TextInput } from 'react-native';
+import { render, fireEvent } from '@testing-library/react-native';
+import NursingDuration from '../../app/modals/nursing-duration';
+import { palettes,spacing,radii,typeScale,shadows } from '@/theme/tokens';
+jest.mock('expo-haptics',()=>({impactAsync:jest.fn(async()=>{}),ImpactFeedbackStyle:{Light:'light'}}));
+const MockInput=TextInput;
+const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows};
+const mockSave=jest.fn();
+const mockBack=jest.fn();
+jest.mock('expo-router',()=>({useRouter:()=>({back:mockBack,canGoBack:()=>true,push:jest.fn()})}));
+jest.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key})}));
+jest.mock('@/theme/ThemeProvider',()=>({useTheme:()=>mockTheme}));
+jest.mock('@/store/useLogStore',()=>({useLogStore:(selector:(s:object)=>unknown)=>selector({babyId:'b',logNursingAt:mockSave})}));
+jest.mock('@/components/ScreenBack',()=>({ScreenBack:()=>null}));
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
+jest.mock('@/components/DateTimeField',()=>({DateTimeField:({label,value,onChange}:{label:string,value:string,onChange:(s:string)=>void})=><MockInput testID={label} value={value} onChangeText={onChange}/>}));
+beforeEach(()=>{jest.clearAllMocks();});
+it.each([5,10,15,20])('choosing %i minutes updates the end and waits for Save',minutes=>{
+ const screen=render(<NursingDuration/>);
+ fireEvent.changeText(screen.getByTestId('manualNursing.started'),'2026-01-01 10:00');
+ fireEvent.press(screen.getByTestId(`nursing-duration-preset-${minutes}`));
+ expect(screen.getByTestId('manualNursing.started').props.value).toBe('2026-01-01 10:00');
+ expect(screen.getByTestId('manualNursing.ended').props.value).toBe(`2026-01-01 10:${String(minutes).padStart(2,'0')}`);
+ expect(mockSave).not.toHaveBeenCalled();expect(mockBack).not.toHaveBeenCalled();
+ fireEvent.press(screen.getByTestId('nursing-duration-save'));
+ expect(mockSave).toHaveBeenCalledWith(new Date('2026-01-01T10:00:00Z'),new Date(`2026-01-01T10:${String(minutes).padStart(2,'0')}:00Z`),'unknown');
+ screen.unmount();
+});
+it('carries the end time into the next day',()=>{
+ const screen=render(<NursingDuration/>);
+ fireEvent.changeText(screen.getByTestId('manualNursing.started'),'2026-01-01 23:55');
+ fireEvent.press(screen.getByTestId('nursing-duration-preset-10'));
+ expect(screen.getByTestId('manualNursing.ended').props.value).toBe('2026-01-02 00:05');screen.unmount();
+});

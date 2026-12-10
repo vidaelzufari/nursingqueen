@@ -1,8 +1,15 @@
 import { startOfDay } from "date-fns";
 import { SleepSession, SleepPeriod } from "@/db/types";
 
+/** Reject unreadable, reversed and future recorded intervals before reporting. */
+export function validSleepSessions(sessions: SleepSession[], asOf: Date): SleepSession[] {
+  return [...new Map(sessions.map(s=>[s.id,s])).values()].filter(s=>{
+    const start=Date.parse(s.startedAt), end=s.endedAt?Date.parse(s.endedAt):asOf.getTime();
+    return Number.isFinite(start)&&Number.isFinite(end)&&start<=asOf.getTime()&&end<=asOf.getTime()&&(s.endedAt?end>start:end>=start);
+  });
+}
 export function sleepSecondsToday(sessions: SleepSession[], now: Date): number {
-  return sleepSecondsBetween(sessions, startOfDay(now), now);
+  return sleepSecondsBetween(validSleepSessions(sessions,now), startOfDay(now), now);
 }
 export function sleepSecondsBetween(sessions: SleepSession[], from: Date, now: Date): number {
   if (!Number.isFinite(from.getTime()) || !Number.isFinite(now.getTime()) || from >= now) return 0;

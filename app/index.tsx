@@ -168,7 +168,7 @@ export default function HomeScreen() {
         </View>
         {showFeeds ? <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}>
           <Metric onPress={() => router.push({ pathname: "/details", params: { kind: "latest" } })} icon={show("nursing") ? "heart" : "bottle"} label={t("statusStrip.lastFeed")} value={statusStrip.lastFeedAt ? formatDurationShort(minutesSince(statusStrip.lastFeedAt, now)) : t("design.noFeed")} color={theme.colors.nursing} />
-          <Metric onPress={() => router.push({ pathname: "/details", params: { kind: "feeds" } })} icon="bottle" label={t("statusStrip.todayFeeds")} value={String(statusStrip.todayNursingCount + (show("bottle") ? bottleEvents.filter(event => isSameDay(new Date(event.occurredAt), now)).length : 0))} color={theme.colors.pumping} />
+          <Metric onPress={() => router.push({ pathname: "/details", params: { kind: "feeds" } })} icon="bottle" label={t("statusStrip.todayFeeds")} value={String(statusStrip.todayNursingCount + (show("bottle") ? statusStrip.todayBottleCount : 0))} color={theme.colors.pumping} />
         </View> : null}
         {show("sleep") ? <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}><Metric onPress={() => router.push({ pathname: "/details", params: { kind: "sleep" } })} icon="moon" label={t("sleep.today")} value={formatDurationShort(Math.floor(sleepSecondsToday(sleepSessions, now) / 60))} color={theme.colors.sleep} /></View> : null}
         {show("solids") ? <View style={{flexDirection:"row",marginBottom:12}}><Metric icon="solids" label={t("solids.today")} value={String(solidMeals.filter(meal=>isSameDay(new Date(meal.occurredAt),now)).length)} color={theme.colors.nap} onPress={()=>router.push("/foods")}/></View> : null}
