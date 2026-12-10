@@ -22,7 +22,7 @@ import { RecentActivities } from "@/components/RecentActivities";
 import { WeeklySummary } from "@/components/WeeklySummary";
 import { RoutineOutlook } from "@/components/RoutineOutlook";
 import { useSleepStore } from "@/store/useSleepStore";
-import { sleepSecondsToday } from "@/domain/sleep";
+import { summarizeDay } from "@/domain/daySummary";
 import { parseBirthDate, validBirthDate } from "@/domain/birthDate";
 import { useActiveBaby, useBabyStore } from "@/store/useBabyStore";
 import { useLogStore, computeStatusStrip } from "@/store/useLogStore";
@@ -76,6 +76,7 @@ export default function HomeScreen() {
     return () => clearInterval(interval);
   }, [openNursingSession, activeSleep]);
 
+  const sleepSummary = summarizeDay(now,now,[],[],[],sleepSessions,[]);
   const statusStrip = computeStatusStrip(show("nursing") ? nursingSessions : [], pumpEvents, show("bottle") ? bottleEvents : [], now);
 
   const birthDate = activeBaby && validBirthDate(activeBaby.dateOfBirth, now) ? parseBirthDate(activeBaby.dateOfBirth) : null;
@@ -170,7 +171,7 @@ export default function HomeScreen() {
           <Metric onPress={() => router.push({ pathname: "/details", params: { kind: "latest" } })} icon={show("nursing") ? "heart" : "bottle"} label={t("statusStrip.lastFeed")} value={statusStrip.lastFeedAt ? formatDurationShort(minutesSince(statusStrip.lastFeedAt, now)) : t("design.noFeed")} color={theme.colors.nursing} />
           <Metric onPress={() => router.push({ pathname: "/details", params: { kind: "feeds" } })} icon="bottle" label={t("statusStrip.todayFeeds")} value={String(statusStrip.todayNursingCount + (show("bottle") ? statusStrip.todayBottleCount : 0))} color={theme.colors.pumping} />
         </View> : null}
-        {show("sleep") ? <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}><Metric onPress={() => router.push({ pathname: "/details", params: { kind: "sleep" } })} icon="moon" label={t("sleep.today")} value={formatDurationShort(Math.floor(sleepSecondsToday(sleepSessions, now) / 60))} color={theme.colors.sleep} /></View> : null}
+        {show("sleep") ? <View style={{ flexDirection: "row", gap: 12, marginBottom: 12 }}><Metric onPress={() => router.push("/analytics")} icon="moon" label={t("day.fullNight")} value={sleepSummary.hasCompletedNight ? formatDurationShort(Math.floor(sleepSummary.fullNightMinutes)) : t("refresh.noData")} color={theme.colors.sleep} /><Metric onPress={() => router.push("/analytics")} icon="nap" label={t("day.naps")} value={formatDurationShort(Math.floor(sleepSummary.napMinutes))} color={theme.colors.nap} /></View> : null}
         {show("solids") ? <View style={{flexDirection:"row",marginBottom:12}}><Metric icon="solids" label={t("solids.today")} value={String(solidMeals.filter(meal=>isSameDay(new Date(meal.occurredAt),now)).length)} color={theme.colors.nap} onPress={()=>router.push("/foods")}/></View> : null}
         {show("pump") ? <Pressable accessibilityRole="button" accessibilityLabel={t("statusStrip.currentStash")} onPress={() => router.push({ pathname: "/details", params: { kind: "stash" } })}><Card style={{ marginBottom: 24, flexDirection: "row", alignItems: "center", gap: 14 }}>
           <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: theme.colors.surfaceRaised, alignItems: "center", justifyContent: "center" }}><Icon name="pump" color={theme.colors.bottle} /></View>
