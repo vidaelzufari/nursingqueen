@@ -625,7 +625,7 @@
     "coverage": "Activity logged on {{count}} of the last 7 days. Average uses all 7 calendar days.",
     "summaryTitle": "Your day at a glance",
     "summary": "{{feeds}} feeds, {{sleep}} of sleep and {{meals}} solid meals recorded.",
-    "sleepTotal": "Sleep recorded",
+    "sleepTotal": "Sleep since midnight",
     "nursingDetail": "{{time}} nursing completed",
     "sleepDetail": "Naps {{nap}} · Night {{night}}",
     "bottleMilk": "Bottle milk",
@@ -643,7 +643,11 @@
     "summaryMeals_one": "{{count}} solid meal recorded",
     "summaryMeals_other": "{{count}} solid meals recorded",
     "summarySleep": "{{time}} of sleep recorded",
-    "summaryPumped": "{{volume}} pumped"
+    "summaryPumped": "{{volume}} pumped",
+    "calendarSleep": "Daily sleep totals count from midnight. A night spanning two dates is split between those dates.",
+    "fullNight": "Full night sleep",
+    "fullNightHint": "Full duration of night sleep sessions ending on this date, including time before midnight.",
+    "weeklyAverageBasis": "Seven-day calendar average, including days with no records as zero. Today may be incomplete."
   },
   "moments": {
     "title": "Moments",

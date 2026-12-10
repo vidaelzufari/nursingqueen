@@ -15,7 +15,7 @@ import { useSleepStore } from "@/store/useSleepStore";
 import { useStashStore } from "@/store/useStashStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { formatVolume } from "@/domain/units";
-import { sleepSecondsToday } from "@/domain/sleep";
+import { sleepSecondsToday, validSleepSessions } from "@/domain/sleep";
 export default function DetailsScreen() {
   const formatDurationShort = useDurationFormatter();
   const { kind = "feeds" } = useLocalSearchParams<{ kind?: string }>();
@@ -29,9 +29,9 @@ export default function DetailsScreen() {
   const feeds = [
     ...nursingSessions.map(s => ({ id: s.id, kind: "nursing" as const, at: new Date(s.startedAt), title: t("history.nursingTitle"), detail: s.durationSeconds != null ? formatDurationShort(Math.round(s.durationSeconds / 60)) : t("design.live") })),
     ...bottleEvents.map(s => ({ id: s.id, kind: "bottle" as const, at: new Date(s.occurredAt), title: t(s.milkType === "formula" ? "history.bottleTitleFormula" : "history.bottleTitleBreastMilk"), detail: s.ml != null ? formatVolume(s.ml, unit) : t("history.needsMl") })),
-  ].sort((a,b) => b.at.getTime() - a.at.getTime());
+  ].filter(s=>Number.isFinite(s.at.getTime())&&s.at<=now).sort((a,b) => b.at.getTime() - a.at.getTime());
   const rows = kind === "latest" ? feeds.slice(0, 1) : feeds.filter(s => isSameDay(s.at, now));
-  const todaySleep = sessions.filter(s => new Date(s.startedAt) <= now && (!s.endedAt || new Date(s.endedAt) > startOfDay(now)));
+  const todaySleep = validSleepSessions(sessions,now).filter(s => new Date(s.startedAt) <= now && (!s.endedAt || new Date(s.endedAt) > startOfDay(now)));
   const available = items.filter(s => s.status === "available" || s.status === "thawed");
   const title = t(kind === "sleep" ? "sleep.today" : kind === "stash" ? "statusStrip.currentStash" : kind === "latest" ? "statusStrip.lastFeed" : "statusStrip.todayFeeds");
   return <Screen>

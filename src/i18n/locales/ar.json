@@ -633,7 +633,7 @@
     "coverage": "سُجّل نشاط في {{count}} من آخر 7 أيام. يُحسب المتوسط على الأيام السبعة.",
     "summaryTitle": "Your day at a glance",
     "summary": "{{feeds}} feeds, {{sleep}} of sleep and {{meals}} solid meals recorded.",
-    "sleepTotal": "Sleep recorded",
+    "sleepTotal": "النوم منذ منتصف الليل",
     "nursingDetail": "{{time}} nursing completed",
     "sleepDetail": "Naps {{nap}} · Night {{night}}",
     "bottleMilk": "Bottle milk",
@@ -651,7 +651,11 @@
     "summaryMeals_one": "{{count}} solid meal recorded",
     "summaryMeals_other": "{{count}} solid meals recorded",
     "summarySleep": "{{time}} of sleep recorded",
-    "summaryPumped": "{{volume}} pumped"
+    "summaryPumped": "{{volume}} pumped",
+    "calendarSleep": "يحسب مجموع النوم اليومي منذ منتصف الليل، وتوزع الليلة بين تاريخيها.",
+    "fullNight": "النوم الليلي الكامل",
+    "fullNightHint": "المدة الكاملة لجلسات النوم الليلي المنتهية في هذا التاريخ، بما فيها الوقت قبل منتصف الليل.",
+    "weeklyAverageBasis": "متوسط سبعة أيام تقويمية، مع احتساب الأيام غير المسجلة صفراً. قد يكون اليوم غير مكتمل."
   },
   "moments": {
     "title": "Moments",

@@ -34,13 +34,13 @@ export default function AnalyticsScreen(){
  useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),30000);return()=>clearInterval(timer);},[]);
  const summaryParts=[
   activities.includes("nursing")||activities.includes("bottle")?t("day.summaryFeeds",{count:data.feeds}):null,
-  activities.includes("sleep")?t("day.summarySleep",{time:duration(Math.round(data.napMinutes+data.nightMinutes))}):null,
+  activities.includes("sleep")?t("day.summarySleep",{time:duration(Math.floor(data.totalSleepMinutes))}):null,
   activities.includes("solids")?t("day.summaryMeals",{count:data.meals}):null,
   activities.includes("pump")?t("day.summaryPumped",{volume:formatVolume(data.pumpMl,unit)}):null,
  ].filter(Boolean);
  const tiles:{key:string;value:string;icon:IconName;color:string;detail?:string}[]=[];
  if(activities.includes("nursing")||activities.includes("bottle"))tiles.push({key:"day.feeds",value:String(data.feeds),icon:"heart",color:theme.colors.nursing,detail:activities.includes("nursing")?t("day.nursingDetail",{time:duration(Math.round(data.nursingMinutes))}):undefined});
- if(activities.includes("sleep"))tiles.push({key:"day.sleepTotal",value:duration(Math.round(data.napMinutes+data.nightMinutes)),icon:"moon",color:theme.colors.sleep,detail:t("day.sleepDetail",{nap:duration(Math.round(data.napMinutes)),night:duration(Math.round(data.nightMinutes))})});
+ if(activities.includes("sleep"))tiles.push({key:"day.sleepTotal",value:duration(Math.floor(data.totalSleepMinutes)),icon:"moon",color:theme.colors.sleep,detail:t("day.sleepDetail",{nap:duration(Math.floor(data.napMinutes)),night:duration(Math.floor(data.nightMinutes))})});
  if(activities.includes("bottle"))tiles.push({key:"day.bottleMilk",value:formatVolume(data.bottleMl,unit),icon:"bottle",color:theme.colors.bottle});
  if(activities.includes("pump"))tiles.push({key:"day.pumped",value:formatVolume(data.pumpMl,unit),icon:"pump",color:theme.colors.pumping});
  if(activities.includes("solids")&&tiles.length<4)tiles.push({key:"day.meals",value:String(data.meals),icon:"solids",color:theme.colors.nap});
@@ -54,6 +54,8 @@ export default function AnalyticsScreen(){
    <Pressable accessibilityRole="button" accessibilityLabel={t("day.next")} disabled={isSameDay(day,now)} onPress={()=>setSelectedDate(addDays(startOfDay(day),1))} style={{padding:12,borderRadius:22,backgroundColor:theme.colors.surface,opacity:isSameDay(day,now)?.3:1}}><Icon name="arrow" color={theme.colors.textPrimary}/></Pressable>
   </View>
   <View style={{flexDirection:"row",flexWrap:"wrap",gap:12}}>{tiles.map(tile=><Card key={tile.key} style={{flexBasis:"44%",flexGrow:1,padding:16,gap:4}}><Icon name={tile.icon} color={tile.color}/><Text style={[theme.type.title,{color:theme.colors.textPrimary,fontSize:24}]}>{tile.value}</Text><Text style={[theme.type.caption,{color:theme.colors.textSecondary}]}>{t(tile.key)}</Text>{tile.detail?<Text style={[theme.type.micro,{color:theme.colors.textSecondary}]}>{tile.detail}</Text>:null}</Card>)}</View>
+  {activities.includes("sleep")?<Text style={[theme.type.micro,{color:theme.colors.textSecondary}]}>{t("day.calendarSleep")}</Text>:null}
+  {activities.includes("sleep")&&data.hasCompletedNight?<Card style={{gap:8}}><Text style={[theme.type.bodyStrong,{color:theme.colors.textPrimary}]}>{t("day.fullNight")}</Text><Text testID="analytics-full-night" style={[theme.type.title,{color:theme.colors.sleep}]}>{duration(Math.floor(data.fullNightMinutes))}</Text><Text style={[theme.type.micro,{color:theme.colors.textSecondary}]}>{t("day.fullNightHint")}</Text></Card>:null}
   <Text style={[theme.type.micro,{color:theme.colors.textSecondary}]}>{t("day.loggedOnly")}</Text>
   <Card style={{gap:8,backgroundColor:theme.colors.surfaceRaised}}><Text style={[theme.type.bodyStrong,{color:theme.colors.textPrimary}]}>{t("day.summaryTitle")}</Text><Text style={[theme.type.body,{color:theme.colors.textSecondary}]}>{summaryParts.join(" · ")}</Text></Card>
   <DayTimeline events={data.events} day={day}/>
