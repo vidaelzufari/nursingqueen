@@ -23,7 +23,7 @@ export function WeeklySummary({ now, activities = [...HOME_ACTIVITIES], selected
   const days = Array.from({ length: 7 }, (_,i) => addDays(startOfDay(now), i-6));
   const rawValues = days.map(day => {
     const data=summarizeDay(day,now,activities.includes("nursing")?nursingSessions:[],activities.includes("bottle")?bottleEvents:[],activities.includes("pump")?pumpEvents:[],activities.includes("sleep")?sessions:[],activities.includes("solids")?meals:[]);
-    return metric === "solids" ? data.meals : metric === "feeds" ? data.feeds : metric === "pump" ? (unit === "oz" ? data.pumpMl / 29.5735 : data.pumpMl) : data.totalSleepMinutes/60;
+    return metric === "solids" ? data.meals : metric === "feeds" ? data.feeds : metric === "pump" ? (unit === "oz" ? data.pumpMl / 29.5735 : data.pumpMl) : (data.fullNightMinutes+data.napMinutes)/60;
   });
   const values=rawValues.map(value=>Number(value.toFixed(1)));
   const hasData = values.some(value => value > 0);
