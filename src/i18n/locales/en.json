@@ -272,7 +272,7 @@
   "forecast": {
     "title": "What’s next?",
     "feed": "Next feed",
-    "pump": "Next pump",
+    "pump": "Next pumping session",
     "sleep": "Next sleep",
     "active": "In progress",
     "moreLogs": "Log a few more sessions",
