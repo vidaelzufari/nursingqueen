@@ -71,11 +71,15 @@ export function Button({
 
   const handlePress = useCallback(() => {
     if (disabled) return;
-    if (Platform.OS !== "web") {
-      if (haptic === "light") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-      else if (haptic === "medium") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-      else if (haptic === "success") void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    }
+    // Optional tactile feedback must never swallow the user's action, including
+    // synchronous native-module failures on an older installed binary.
+    try {
+      if (Platform.OS !== "web") {
+        if (haptic === "light") void Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)).catch(() => {});
+        else if (haptic === "medium") void Promise.resolve(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)).catch(() => {});
+        else if (haptic === "success") void Promise.resolve(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)).catch(() => {});
+      }
+    } catch { /* Logging remains available without haptics. */ }
     onPress();
   }, [disabled, haptic, onPress]);
 

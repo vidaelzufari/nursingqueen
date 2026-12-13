@@ -18,7 +18,8 @@ export const sleepRepository = {
   stop(id: string): void {
     const db = getDatabase();
     const row = db.getFirstSync<Row>("SELECT * FROM sleep_sessions WHERE id = ?;", [id]);
-    if (!row || row.ended_at) return;
+    if (!row) throw new Error("Sleep session not found");
+    if (row.ended_at) return;
     const now = new Date();
     const started = new Date(row.started_at);
     if (!Number.isFinite(started.getTime()) || started > now) throw new Error("Invalid sleep range");

@@ -14,6 +14,9 @@ let dbInstance: SQLite.SQLiteDatabase | null = null;
 export function getDatabase(): SQLite.SQLiteDatabase {
   if (dbInstance) return dbInstance;
   dbInstance = SQLite.openDatabaseSync(DB_NAME);
+  // The Watch bridge can briefly hold the WAL writer lock. Wait for that
+  // transaction instead of dropping the first tap with SQLITE_BUSY.
+  dbInstance.execSync("PRAGMA busy_timeout = 1000;");
   dbInstance.execSync("PRAGMA journal_mode = WAL;");
   dbInstance.execSync("PRAGMA foreign_keys = ON;");
   runMigrations(dbInstance);
