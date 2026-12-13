@@ -52,6 +52,18 @@ import ExpoSQLite
     precondition(exsqlite3_exec(phone, "BEGIN IMMEDIATE; UPDATE babies SET name=name WHERE id='qa-baby'; COMMIT;", nil, nil, nil) == SQLITE_OK)
   }
   check(true, "500 Watch snapshots coexist with phone WAL writes using Expo SQLite")
+  // Reproduce the phone's former zero-wait writer: another process holds the
+  // same WAL lock for 200 ms, as a concurrent native/Watch transaction can.
+  let locker = Process(); locker.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
+  locker.arguments = ["-c", "import sqlite3,sys,time; c=sqlite3.connect(sys.argv[1]); c.execute('BEGIN IMMEDIATE'); print('locked',flush=True); time.sleep(0.2); c.commit()", CommandLine.arguments[1]]
+  let signal = Pipe(); locker.standardOutput = signal
+  try locker.run()
+  _ = signal.fileHandleForReading.availableData
+  check(exsqlite3_exec(phone, "UPDATE babies SET name=name WHERE id='qa-baby'", nil, nil, nil) == SQLITE_BUSY, "zero-wait phone write reproduces a lost first action under WAL contention")
+  precondition(exsqlite3_exec(phone, "PRAGMA busy_timeout=1000", nil, nil, nil) == SQLITE_OK)
+  check(exsqlite3_exec(phone, "UPDATE babies SET name=name WHERE id='qa-baby'", nil, nil, nil) == SQLITE_OK, "bounded busy timeout completes the same first action without a second tap")
+  locker.waitUntilExit()
+  check(locker.terminationStatus == 0, "concurrent writer released the temporary database")
   #endif
   print("\(count) native SQLite checks passed")
  }

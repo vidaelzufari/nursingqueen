@@ -208,13 +208,12 @@ function ActionCard({ icon, label, hint, actionLabel, color, onPress, active = f
     borderRadius: 26, backgroundColor: active ? theme.colors.accent : color + (theme.mode === "light" ? "12" : "24") };
   const actionStyle = { alignSelf: "flex-start" as const, flexDirection: "row" as const, alignItems: "center" as const,
     gap: width < 360 ? 4 : 6, minHeight: 44, paddingHorizontal: width < 360 ? 8 : 12, borderRadius: 22, backgroundColor: active ? "#FFFFFF24" : theme.colors.surface };
-  return active ? <View style={base}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label} · ${t("timers.edit")}`} onPress={onEdit} style={{ gap: 10 }}>{content}</Pressable>
-    <View style={{ flex: 1 }} />
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label} · ${actionLabel}`} testID={testID} onPress={onPress} style={({ pressed }) => ({ ...actionStyle, opacity: pressed ? 0.65 : 1 })}>{action}</Pressable>
-  </View> : <Pressable accessibilityRole="button" accessibilityLabel={`${label} · ${actionLabel}`} testID={testID} onPress={onPress} style={({ pressed }) => ({ ...base, opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-    {content}<View style={{ flex: 1 }} /><View style={actionStyle}>{action}</View>
-  </Pressable>;
+  // Keep the same native hierarchy when the timer changes state. The whole
+  // bottom row is a touch target; the empty card space also remains useful.
+  return <View style={base}>
+    <Pressable accessibilityRole="button" accessibilityLabel={active ? `${label} · ${t("timers.edit")}` : `${label} · ${actionLabel}`} onPress={active ? onEdit : onPress} style={{ gap: 10, flexGrow: 1 }}>{content}</Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label} · ${actionLabel}`} testID={testID} onPress={onPress} style={({ pressed }) => ({ ...actionStyle, alignSelf: "stretch", justifyContent: "center", opacity: pressed ? 0.65 : 1 })}>{action}</Pressable>
+  </View>;
 
 }
 

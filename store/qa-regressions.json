@@ -373,6 +373,19 @@
           "contains": "unreadable or future"
         }
       ]
+    },
+    {
+      "id": "NQ-037",
+      "report": "Build 34 Stop sleep does not save night sleep; repeated taps needed",
+      "tests": [
+        {
+          "file": "__tests__/qa/homeTimerLifecycle.test.tsx",
+          "contains": "persists Stop sleep for an overnight session"
+        },
+        {
+          "file": "__tests__/navigation/buttonReliability.test.tsx"
+        }
+      ]
     }
   ],
   "deviceChecks": [
@@ -419,6 +432,10 @@
     {
       "id": "DEVICE-11",
       "report": "Latest iPhone TestFlight crashes when starting/opening Sleep or Nursing: obtain crash diagnostics; verify with Live Activities on/off, concurrent sessions, app background/foreground and Watch connected/disconnected. Reported Dec 3; unresolved pending device evidence."
+    },
+    {
+      "id": "DEVICE-STOP-NIGHT-34",
+      "report": "Upgrade build 34 preserving data. On iPhone and Android: start night sleep, background/lock overnight, return and Stop sleep once. Verify ended history row, full-night statistics on wake date, no active sleep and persistence after force quit. Repeat with Nursing concurrently, Live Activities on/off, keyboard open, and Watch connected/disconnected on iOS. Pending physical-device execution; automated JS/platform and native WAL checks do not sign this off."
     }
   ]
 }
