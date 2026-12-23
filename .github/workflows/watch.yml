@@ -5,7 +5,8 @@ permissions:
   contents: read
 jobs:
   watch:
-    runs-on: macos-15
+    # Keep all native checks; use the standard Intel image while ARM hosts are capacity constrained.
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
