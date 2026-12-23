@@ -29,6 +29,9 @@ module.exports = function withAppleSurfaces(config) {
     const project = result.modResults;
     const watchFolder = path.join(root, targetName);
     fs.mkdirSync(watchFolder, { recursive: true });
+    // EAS must resolve a target-specific file instead of falling back to the
+    // phone's App Group entitlements. WatchConnectivity needs no App Group.
+    fs.writeFileSync(path.join(watchFolder, `${targetName}.entitlements`), plist.default.build({}));
     fs.copyFileSync(path.join(result.modRequest.projectRoot, "native/watch/NursingQueenWatchApp.swift"), path.join(watchFolder, "NursingQueenWatchApp.swift"));
     fs.writeFileSync(path.join(watchFolder, `${targetName}-Info.plist`), plist.default.build({ CFBundleDisplayName: "Nursing Queen", CFBundleName: "NursingQueenWatch", CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)", CFBundleExecutable: "$(EXECUTABLE_NAME)", CFBundlePackageType: "APPL", CFBundleShortVersionString: "$(MARKETING_VERSION)", CFBundleVersion: "$(CURRENT_PROJECT_VERSION)", WKApplication: true, WKCompanionAppBundleIdentifier: parent, WKRunsIndependentlyOfCompanionApp: false }));
     const asset = path.join(watchFolder, "Assets.xcassets/AppIcon.appiconset"); fs.mkdirSync(asset, { recursive: true });
@@ -50,6 +53,7 @@ module.exports = function withAppleSurfaces(config) {
       const settings = project.pbxXCBuildConfigurationSection()[entry.value].buildSettings;
       Object.assign(settings, { SDKROOT: "watchos", SUPPORTED_PLATFORMS: '"watchos watchsimulator"', WATCHOS_DEPLOYMENT_TARGET: "9.0", TARGETED_DEVICE_FAMILY: '"4"', SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "NO", MARKETING_VERSION: result.version || "1.0.0", CURRENT_PROJECT_VERSION: result.ios.buildNumber || "1", ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon", CODE_SIGN_STYLE: "Automatic", PRODUCT_BUNDLE_IDENTIFIER: bundle, INFOPLIST_FILE: `${targetName}/${targetName}-Info.plist`, SKIP_INSTALL: "YES" });
       delete settings.IPHONEOS_DEPLOYMENT_TARGET;
+      settings.CODE_SIGN_ENTITLEMENTS = `${targetName}/${targetName}.entitlements`;
     }
     // This mod runs after expo-live-activity has created its extension.
     const extension = path.join(root, "LiveActivity/LiveActivity.entitlements");

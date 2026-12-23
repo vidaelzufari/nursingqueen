@@ -28,3 +28,7 @@ jobs:
           "$RUNNER_TEMP/watch-sessions" "$RUNNER_TEMP/watch-fixture.db"
       - name: Verify phone and Watch share Expo's SQLite engine
         run: node scripts/qa/check-apple-sqlite.cjs
+      - name: Verify generated Apple signing entitlements
+        run: |
+          EXPO_OFFLINE=1 npx expo prebuild --platform ios --no-install
+          node scripts/qa/check-apple-target-entitlements.cjs
