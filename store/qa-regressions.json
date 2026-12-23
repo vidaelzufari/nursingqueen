@@ -408,6 +408,9 @@
         },
         {
           "file": "__tests__/domain/foodDiscovery.test.ts"
+        },
+        {
+          "file": "__tests__/navigation/discoveryAllergyRefresh.test.tsx"
         }
       ]
     },

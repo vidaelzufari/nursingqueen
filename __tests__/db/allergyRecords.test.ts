@@ -32,3 +32,21 @@ it("supports a food-specific allergy outside the common groups and rejects anoth
  allergyRepository.setStatus("a","food:banana","suspected");expect(allergyRepository.list("a")[0]?.allergen).toBe("food:banana");
  expect(()=>allergyRepository.setStatus("a","food:private-food","diagnosed")).toThrow("Unknown food");
 });
+
+it("upgrades a build-35/version-10 journal without changing profile, food tags, meals or running timers",()=>{
+ const old=new SQL.Database();try{
+  old.run("PRAGMA foreign_keys=ON");for(const migration of migrations.filter(m=>m.version<=10))for(const statement of migration.statements)old.run(statement);
+  old.run("INSERT INTO babies VALUES ('upgrade','Maya','file:///persisted-photo.jpg','2026-06-01',0,'2026-06-01')");
+  old.run("INSERT INTO foods(id,baby_id,name,created_at,allergens_json) VALUES ('recipe','upgrade','Family recipe','2026-01-01','[\"egg\"]')");
+  old.run("INSERT INTO solid_meals(id,baby_id,occurred_at,spoons,created_at,updated_at,meal_type) VALUES ('meal','upgrade','2026-12-20T12:00:00Z',3,'2026-12-20','2026-12-20','lunch')");
+  old.run("INSERT INTO meal_foods(meal_id,food_id) VALUES ('meal','recipe')");
+  old.run("INSERT INTO sleep_sessions(id,baby_id,started_at,created_at,updated_at,period) VALUES ('night','upgrade','2026-12-20T18:00:00Z','2026-12-20','2026-12-20','night')");
+  const before=old.export();const original=new SQL.Database(before);
+  try{for(const migration of migrations.filter(m=>m.version>10))for(const statement of migration.statements)old.run(statement);
+   for(const table of ["babies","foods","solid_meals","meal_foods","sleep_sessions"])expect(old.exec(`SELECT * FROM ${table}`)).toEqual(original.exec(`SELECT * FROM ${table}`));
+   old.run("INSERT INTO allergy_records VALUES ('upgrade','egg','suspected','Discuss with clinician','2026-12-21')");
+   old.run("INSERT INTO allergen_observations VALUES ('upgrade','egg','2026-12-21','unsure',NULL,'2026-12-21')");
+   const reopened=new SQL.Database(old.export());try{expect(reopened.exec("SELECT status FROM allergy_records")[0].values[0][0]).toBe("suspected");expect(reopened.exec("SELECT outcome FROM allergen_observations")[0].values[0][0]).toBe("unsure");}finally{reopened.close();}
+  }finally{original.close();}
+ }finally{old.close();}
+});

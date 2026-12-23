@@ -1,6 +1,6 @@
-import React,{useEffect,useState} from "react";
+import React,{useCallback,useState} from "react";
 import {Text,View} from "react-native";
-import {useRouter} from "expo-router";
+import {useRouter,useFocusEffect} from "expo-router";
 import {useTranslation} from "react-i18next";
 import {Screen} from "@/components/Screen";
 import {ScreenBack} from "@/components/ScreenBack";
@@ -16,7 +16,12 @@ import {foodName} from "@/domain/foods";
 export default function DiscoverFoods(){
  const {t,i18n}=useTranslation(),theme=useTheme(),router=useRouter(),baby=useActiveBaby();const {foods,refresh}=useFoodStore();
  const [blocked,setBlocked]=useState<string[]>([]),[error,setError]=useState(false);
- useEffect(()=>{if(!baby)return;try{refresh(baby.id);setBlocked(allergyRepository.list(baby.id).map(r=>r.allergen));setError(false);}catch{setError(true);}},[baby?.id,refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+ const babyId=baby?.id;
+ useFocusEffect(useCallback(()=>{
+  if(!babyId){setBlocked([]);return;}
+  try{refresh(babyId);setBlocked(allergyRepository.list(babyId).map(r=>r.allergen));setError(false);}
+  catch{setError(true);}
+ },[babyId,refresh]));
  const discovery=foodDiscovery(foods,blocked),language=i18n.resolvedLanguage??i18n.language;
  return <Screen><ScreenBack/><Text style={[theme.type.display,{color:theme.colors.textPrimary}]}>{t("allergyDiary.discovery")}</Text>
  <Card style={{gap:12}}><Text style={[theme.type.title,{color:theme.colors.accent}]}>{t("allergyDiary.progress",{count:discovery.count})}</Text><View accessibilityRole="progressbar" accessibilityValue={{min:0,max:101,now:Math.min(101,discovery.count)}} style={{height:8,borderRadius:4,backgroundColor:theme.colors.border,overflow:"hidden"}}><View style={{height:8,width:`${Math.min(100,discovery.count/101*100)}%`,backgroundColor:theme.colors.accent}}/></View><Text style={[theme.type.caption,{color:theme.colors.textSecondary}]}>{t("allergyDiary.discoveryHint")}</Text></Card>
