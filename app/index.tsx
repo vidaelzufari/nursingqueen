@@ -189,6 +189,7 @@ export default function HomeScreen() {
 
 function ActionCard({ icon, label, hint, actionLabel, color, onPress, active = false, testID, subLabel, statusLabel, onEdit }: { icon: "heart" | "pump" | "bottle" | "moon" | "sun" | "solids"; label: string; hint: string; actionLabel: string; color: string; onPress: () => void; active?: boolean; testID: string; subLabel?: string; statusLabel?: string; onEdit?: () => void }) {
   const theme = useTheme();
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const { t } = useTranslation();
   const timerSize = Math.max(14, Math.min(27, Math.floor(((Math.min(width, 580) - 60) / 2 - 36) / Math.max(subLabel?.length ?? 8, 8) * 1.6)));
@@ -211,7 +212,7 @@ function ActionCard({ icon, label, hint, actionLabel, color, onPress, active = f
   // Keep the same native hierarchy when the timer changes state. The whole
   // bottom row is a touch target; the empty card space also remains useful.
   return <View style={base}>
-    <Pressable accessibilityRole="button" accessibilityLabel={active ? `${label} · ${t("timers.edit")}` : `${label} · ${actionLabel}`} onPress={active ? onEdit : onPress} style={{ gap: 10, flexGrow: 1 }}>{content}</Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={active ? `${label} · ${t("timers.edit")}` : icon === "heart" ? t("nursingChoice.title") : `${label} · ${actionLabel}`} onPress={active ? onEdit : icon === "heart" ? () => router.push("/nursing") : onPress} style={{ gap: 10, flexGrow: 1 }}>{content}</Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={`${label} · ${actionLabel}`} testID={testID} onPress={onPress} style={({ pressed }) => ({ ...actionStyle, alignSelf: "stretch", justifyContent: "center", opacity: pressed ? 0.65 : 1 })}>{action}</Pressable>
   </View>;
 

@@ -9,6 +9,7 @@ import { useLogStore } from "@/store/useLogStore";
 import { getSleepInsights } from "@/domain/sleepInsights";
 import { useActiveBaby } from "@/store/useBabyStore";
 import { useSleepStore } from "@/store/useSleepStore";
+import { personalFeedForecast } from "@/domain/personalFeedForecast";
 import { forecastNext, countdown } from "@/domain/forecast";
 import { useTheme } from "@/theme/ThemeProvider";
 import { IconBadge } from "./IconBadge";
@@ -24,7 +25,7 @@ export function Forecasts({ now, compact = false, onAddSession, activities = [..
   const feedSessions = activities.includes("nursing") ? nursingSessions : [];
   const feedBottles = activities.includes("bottle") ? bottleEvents : [];
   const rows = [
-    { key: "feed", icon: (activities.includes("nursing") ? "heart" : "bottle") as IconName, active: feedSessions.some(s => !s.endedAt), forecast: forecastNext([...feedSessions.filter(s => s.endedAt && (s.durationSeconds ?? 0) > 0).map(s => new Date(s.startedAt)), ...feedBottles.map(s => new Date(s.occurredAt))], now), color: theme.colors.nursing },
+    { key: "feed", icon: (activities.includes("nursing") ? "heart" : "bottle") as IconName, active: feedSessions.some(s => !s.endedAt), forecast: personalFeedForecast([...feedSessions.filter(s => s.endedAt && (s.durationSeconds ?? 0) > 0).map(s => new Date(s.startedAt)), ...feedBottles.map(s => new Date(s.occurredAt))], now).forecast, color: theme.colors.nursing },
     { key: "pump", icon: "pump" as IconName, active: false, forecast: forecastNext(pumpEvents.filter(s => (s.totalMl ?? 0) > 0).map(s => new Date(s.startedAt)), now), color: theme.colors.pumping },
     { key: "sleep", icon: "moon" as IconName, active: sessions.some(s => !s.endedAt), forecast: sleep.forecast, color: theme.colors.sleep },
   ].filter(row => row.key === "feed" ? activities.includes("nursing") || activities.includes("bottle") : activities.includes(row.key as HomeActivity));

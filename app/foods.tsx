@@ -31,6 +31,7 @@ export default function FoodsScreen(){
  const when=(value:string)=>format(new Date(value),'PP',{locale});
  return <Screen footer={baby&&selected.length?<Button testID="foods-compose-meal" label={`${t('solids.logMeal')} · ${selected.length}`} onPress={()=>{router.push({pathname:'/modals/meal-entry',params:{foods:JSON.stringify(selected)}});setSelected([]);}}/>:undefined}><ScreenBack/><Text accessibilityRole="header" style={[theme.type.title,{color:theme.colors.textPrimary}]}>{t('solids.title')}</Text>
  {!baby?<><Text style={[theme.type.body,{color:theme.colors.textSecondary}]}>{t('setup.reason')}</Text><Button label={t('profile.addBaby')} onPress={()=>router.push({pathname:'/profile/edit',params:{intent:'solids'}})}/></>:<>
+ <Button testID="foods-discover" label={t("allergyDiary.browse")} variant="soft" onPress={()=>router.push("/foods/discover")}/>
  <Button testID="foods-allergens" label={t("allergens.title")} variant="soft" onPress={()=>router.push("/foods/allergens")}/>
  <Field testID="foods-search" label={t('solids.search')} value={query} onChangeText={setQuery} placeholder={t('solids.searchHint')} autoCorrect={false} returnKeyType="search"/>
  {selected.length?<FoodSelection ids={selected} foods={foods} language={language} onRemove={id=>setSelected(current=>current.filter(key=>key!==id))}/>:null}

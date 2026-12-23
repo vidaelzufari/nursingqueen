@@ -125,6 +125,10 @@ export const migrations: Migration[] = [
     `CREATE INDEX idx_moments_baby_time ON moments(baby_id, occurred_at);`
   ] },
   { version: 10, statements: [`ALTER TABLE foods ADD COLUMN allergens_json TEXT NOT NULL DEFAULT '[]';`] },
+  { version: 11, statements: [
+    `CREATE TABLE allergy_records (baby_id TEXT NOT NULL REFERENCES babies(id) ON DELETE CASCADE, allergen TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('suspected','diagnosed')), note TEXT, updated_at TEXT NOT NULL, PRIMARY KEY(baby_id,allergen));`,
+    `CREATE TABLE allergen_observations (baby_id TEXT NOT NULL REFERENCES babies(id) ON DELETE CASCADE, allergen TEXT NOT NULL, observed_on TEXT NOT NULL, outcome TEXT NOT NULL CHECK(outcome IN ('none_noticed','signs_noticed','unsure')), note TEXT, updated_at TEXT NOT NULL, PRIMARY KEY(baby_id,allergen,observed_on));`
+  ] },
 ];
 
 export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1]?.version ?? 0;
