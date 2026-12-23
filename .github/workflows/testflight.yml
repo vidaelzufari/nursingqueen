@@ -14,7 +14,9 @@ permissions:
   contents: read
 concurrency:
   group: testflight-release
-  cancel-in-progress: false
+  # Explicit operator marker: use only when replacing a release still in QA,
+  # never after an EAS build/submission has begun. Ordinary pushes queue safely.
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[replace-queued-release]') }}
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
