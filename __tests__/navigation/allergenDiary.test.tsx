@@ -1,0 +1,31 @@
+import React from "react";
+import {render,fireEvent} from "@testing-library/react-native";
+import AllergenDiary from "../../app/foods/allergen/[id]";
+import {palettes,spacing,radii,typeScale,shadows} from "@/theme/tokens";
+const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows};
+const mockObserve=jest.fn(),mockStatus=jest.fn(),mockRefresh=jest.fn();
+const mockFood={id:"egg_as_food",catalogKey:"egg_as_food",firstAt:"2026-12-23T08:00:00Z",lastAt:"2026-12-23T08:00:00Z"};
+jest.mock("expo-router",()=>({useLocalSearchParams:()=>({id:"egg"})}));
+jest.mock("@/theme/ThemeProvider",()=>({useTheme:()=>mockTheme}));
+jest.mock("react-i18next",()=>({useTranslation:()=>({t:(key:string)=>key,i18n:{language:"en"}})}));
+jest.mock("@/components/Screen",()=>({Screen:({children}:{children:React.ReactNode})=><>{children}</>}));
+jest.mock("@/components/ScreenBack",()=>({ScreenBack:()=>null}));
+jest.mock("@/components/SelectField",()=>({SelectField:()=>null}));
+jest.mock("@/store/useBabyStore",()=>({useActiveBaby:()=>({id:"a"})}));
+jest.mock("@/store/useFoodStore",()=>({useFoodStore:(selector:(s:object)=>unknown)=>selector({foods:[mockFood],meals:[],refresh:mockRefresh})}));
+jest.mock("@/db/repositories/allergyRepository",()=>({allergyRepository:{observations:()=>[],list:()=>[],observe:(...args:unknown[])=>mockObserve(...args),setStatus:(...args:unknown[])=>mockStatus(...args)}}));
+beforeEach(()=>{jest.clearAllMocks();jest.useFakeTimers().setSystemTime(new Date("2026-12-23T12:00:00Z"));});
+afterEach(()=>jest.useRealTimers());
+it("shows four observation days without treating future days or missing observations as cleared",()=>{
+ const screen=render(<AllergenDiary/>);
+ expect(screen.getByTestId("allergy-day-2").props.accessibilityState.disabled).toBe(true);
+ expect(screen.getAllByText("allergyDiary.notChecked")).toHaveLength(4);
+ fireEvent.press(screen.getByTestId("allergy-observation-save"));expect(mockObserve).not.toHaveBeenCalled();expect(mockStatus).not.toHaveBeenCalled();
+});
+it("records a parent's signs observation only on Save without declaring an allergy",()=>{
+ const screen=render(<AllergenDiary/>);
+ fireEvent.press(screen.getByTestId("allergy-outcome-signs_noticed"));expect(mockObserve).not.toHaveBeenCalled();
+ fireEvent.press(screen.getByTestId("allergy-observation-save"));
+ expect(mockObserve).toHaveBeenCalledWith("a","egg","2026-12-23","signs_noticed","");expect(mockStatus).not.toHaveBeenCalled();
+ expect(screen.getByText("allergyDiary.notValidation")).toBeTruthy();
+});

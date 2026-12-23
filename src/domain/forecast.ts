@@ -72,9 +72,9 @@ export function evaluateForecast(times: Date[]): { samples: number; attempted: n
 
 export interface ProjectedWindow extends Forecast { step: number }
 /** Later windows reuse observed intervals only; simulated events never become training data. */
-export function projectFeedWindows(times: Date[], now: Date, count = 3): ProjectedWindow[] {
+export function projectFeedWindows(times: Date[], now: Date, count = 3, firstOverride?: Forecast | null): ProjectedWindow[] {
   if (count < 1) return [];
-  const first = forecastNext(times, now);
+  const first = firstOverride === undefined ? forecastNext(times, now) : firstOverride;
   if (!first || first.latest < now || first.at <= now) return [];
   const sorted = [...new Set(times.filter(t => Number.isFinite(t.getTime()) && t<=now && now.getTime()-t.getTime()<=7*DAY).map(t=>t.getTime()))].sort((a,b)=>a-b);
   const intervals = sorted.slice(1).map((time,i)=>({gap:time-sorted[i]!,hour:new Date(sorted[i]!).getHours()}));

@@ -1,0 +1,23 @@
+import React from "react";
+import {render,fireEvent} from "@testing-library/react-native";
+import NursingChooser from "../../app/nursing";
+import QuickLog from "../../app/quick-log";
+import {palettes,spacing,radii,typeScale,shadows} from "@/theme/tokens";
+const mockTheme={colors:palettes.light,spacing,radii,type:typeScale,shadows};
+const mockPush=jest.fn(),mockReplace=jest.fn(),mockStart=jest.fn(),mockRefresh=jest.fn();
+const mockState={refresh:mockRefresh,startNursing:mockStart,nursingSessions:[] as {id:string;endedAt:null}[]};
+jest.mock("expo-router",()=>({useRouter:()=>({push:mockPush,replace:mockReplace}),useLocalSearchParams:()=>({action:"nurse"})}));
+jest.mock("@/theme/ThemeProvider",()=>({useTheme:()=>mockTheme}));
+jest.mock("@/components/Screen",()=>({Screen:({children}:{children:React.ReactNode})=><>{children}</>}));
+jest.mock("@/components/ScreenBack",()=>({ScreenBack:()=>null}));
+jest.mock("@/components/LaunchScreen",()=>({LaunchScreen:()=>null}));
+jest.mock("@/store/useBabyStore",()=>({useActiveBaby:()=>({id:"b"})}));
+jest.mock("@/store/useLogStore",()=>({useLogStore:{getState:()=>mockState}}));
+beforeEach(()=>{jest.clearAllMocks();mockState.nursingSessions=[];});
+it("opening Add feed and choosing a past feed never starts a timer",()=>{
+ const screen=render(<NursingChooser/>);expect(mockStart).not.toHaveBeenCalled();
+ fireEvent.press(screen.getByTestId("nursing-choice-earlier"));expect(mockPush).toHaveBeenCalledWith("/modals/nursing-duration");expect(mockStart).not.toHaveBeenCalled();
+});
+it("starts only after the explicit Start now action",()=>{const screen=render(<NursingChooser/>);fireEvent.press(screen.getByTestId("nursing-choice-now"));expect(mockStart).toHaveBeenCalledTimes(1);});
+it("opens an already active feed instead of starting another",()=>{mockState.nursingSessions=[{id:"running",endedAt:null}];const screen=render(<NursingChooser/>);fireEvent.press(screen.getByTestId("nursing-choice-now"));expect(mockStart).not.toHaveBeenCalled();expect(mockPush).toHaveBeenCalledWith("/entry/nursing/running");});
+it("widget Add feed opens the chooser without writing a session",()=>{render(<QuickLog/>);expect(mockReplace).toHaveBeenCalledWith("/nursing");expect(mockStart).not.toHaveBeenCalled();});

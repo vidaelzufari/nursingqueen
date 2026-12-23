@@ -386,6 +386,39 @@
           "file": "__tests__/navigation/buttonReliability.test.tsx"
         }
       ]
+    },
+    {
+      "id": "NQ-038",
+      "report": "Adding a past nursing feed or opening widget must not start a live timer",
+      "tests": [
+        {
+          "file": "__tests__/navigation/nursingChooser.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "NQ-039",
+      "report": "Allergen diary must not infer safety or diagnosis from missing/four symptom-free observations; reports stay local and scoped per baby",
+      "tests": [
+        {
+          "file": "__tests__/db/allergyRecords.test.ts"
+        },
+        {
+          "file": "__tests__/navigation/allergenDiary.test.tsx"
+        },
+        {
+          "file": "__tests__/domain/foodDiscovery.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "NQ-040",
+      "report": "Top-up bottle and nursing distort feed intervals; adaptive model must pass chronological comparisons",
+      "tests": [
+        {
+          "file": "__tests__/domain/personalFeedForecast.test.ts"
+        }
+      ]
     }
   ],
   "deviceChecks": [
